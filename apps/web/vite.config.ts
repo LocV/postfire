@@ -70,6 +70,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         landing: resolve(__dirname, "index.html"),
+        learn: resolve(__dirname, "learn/index.html"),
         app: resolve(__dirname, "app/index.html"),
       },
     },

@@ -182,11 +182,18 @@ describe("PostFIRE branding, DB name, and hygiene", () => {
 });
 
 describe("Landing page free-to-use copy", () => {
-  it("shows Free to use in the hero and answers the free-use FAQ", () => {
+  it("describes PostFIRE as free and answers the free-use FAQ on /learn/", () => {
     const html = readFileSync(resolve(__dirname, "../../../index.html"), "utf8");
-    const hero = html.slice(html.indexOf('<section class="hero"'), html.indexOf('<aside class="privacy-strip"'));
-    expect(hero).toContain("Free to use");
-    const faq = html.slice(html.indexOf('<section class="section" id="faq"'));
+    const learn = readFileSync(resolve(__dirname, "../../../learn/index.html"), "utf8");
+    const start = html.indexOf('<section class="hero"');
+    const end = html.indexOf('<section class="final-cta"');
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const content = html.slice(start, end);
+    expect(content).toContain("A free, year-by-year plan for early retirees");
+    expect(content).toContain("PostFIRE is a free planning tool, not a financial advisor.");
+    expect(learn).toContain('<section aria-labelledby="faq-title" class="section" id="faq">');
+    const faq = learn.slice(learn.indexOf('<section aria-labelledby="faq-title" class="section" id="faq">'));
     expect(faq).toMatch(/<summary>Is PostFIRE free\?<\/summary>\s*<div class="answer"><p>Yes\. PostFIRE is free to use, and you don't need an account\.<\/p><\/div>/);
   });
 });

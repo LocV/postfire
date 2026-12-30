@@ -669,415 +669,200 @@ h2 { font-size: clamp(28px, 2.5vw, 34px); }
   .lightbox-panel { max-width: 100vw; width: 100%; }
 }
 main#main:focus { outline: none; }
+
+/* ===== Simplified v2 ===== */
+main:focus { outline: none; }
+.site-header .wrap { flex-wrap: wrap; gap: 4px 16px; }
+.nav a.nav-link { display: inline-flex; }
+.nav a { min-width: 44px; }
+.nav .nav-cta { margin-left: 4px; }
+
+.hero { padding: 40px 0 40px; }
+.hero .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 44px; }
+.hero h1 { font-size: clamp(42px, 3.9vw, 56px); line-height: 1.08; margin-bottom: 20px; }
+.hero .lead { font-size: 21px; line-height: 1.45; max-width: 34em; }
+.hero .actions { margin-top: 28px; gap: 12px; }
+.returning-note { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 18px; }
+[data-when="returning"].returning-note { display: none !important; }
+html[data-visitor="returning"] .cta .cta-sample { background: var(--bg-elevated); color: var(--accent); border-color: var(--accent); }
+
+.preview-label { font-size: 18px; }
+.preview { margin: 0; }
+
+.simple-cards { padding: 8px 0 40px; }
+.simple-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; padding: 0; }
+.simple-grid li { background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); padding: 28px; }
+.simple-grid h2 { font-size: 24px; line-height: 1.25; margin-bottom: 12px; }
+.simple-grid p { font-size: 18px; line-height: 1.5; color: var(--text-secondary); }
+
+.final-cta { padding: 44px 0; border-top: 1px solid var(--border-subtle); }
+.final-cta h2 { font-size: 30px; margin-bottom: 22px; text-wrap: balance; }
+.final-cta .actions { display: flex; justify-content: center; }
+.site-footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 0 24px; }
+.site-footer { padding: 12px 0; }
+.site-footer .footer-legal, .site-footer a { font-size: 18px; }
+.site-footer nav a { min-width: 44px; justify-content: center; padding: 0 8px; }
+
+.learn-intro { padding: 48px 0 8px; }
+.learn-intro h1 { font-size: clamp(36px, 4vw, 52px); }
+[id] { scroll-margin-top: 12px; }
+.feature p, .feature-brief, .feature-detail p, .trust-item p, .privacy-points p, .faq .answer, .step, .step p, .lead, .hint { font-size: 18px; }
+.restore-note { margin-top: 18px; }
+
+@media (max-width: 900px) {
+  .hero .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero h1 { font-size: 42px; }
+  .simple-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero .actions { max-width: none; }
+}
+@media (max-width: 760px) {
+  .hero { padding: 24px 0 28px; }
+  .hero .hero-grid { gap: 24px; }
+  .hero h1 { font-size: 36px; margin-bottom: 14px; }
+  .hero .lead { font-size: 18px; line-height: 1.45; }
+  .hero .actions { margin-top: 20px; }
+  .simple-cards { padding: 0 0 28px; }
+  .simple-grid { gap: 12px; }
+  .simple-grid li { padding: 20px; }
+  .simple-grid h2 { font-size: 22px; margin-bottom: 8px; }
+  .final-cta { padding: 32px 0; }
+  .final-cta h2 { font-size: 26px; margin-bottom: 18px; }
+  .final-cta .actions { justify-content: stretch; }
+  .site-footer .wrap { flex-direction: column; align-items: flex-start; }
+  .site-footer nav { flex-wrap: wrap; }
+  .preview { max-width: 100%; }
+  .learn-intro { padding: 28px 0 0; }
+  .feature h3 { font-size: 18px; }
+}
+@media (max-width: 560px) {
+  html[data-visitor="returning"] .site-header .wrap { padding-top: 6px; padding-bottom: 6px; }
+  html[data-visitor="returning"] .nav { width: 100%; justify-content: space-between; }
+  html[data-visitor="returning"] .nav .nav-cta { margin-left: 0; padding-left: 12px; padding-right: 12px; }
+  .nav a { padding-left: 8px; padding-right: 8px; font-size: 18px; }
+}
+
+.site-footer .footer-legal { flex-basis: auto; }
+.hero .lead { text-wrap: pretty; }
+.hero .lead, .simple-grid p { text-wrap: pretty; }
+@media (max-width: 760px) {
+ .hero .lead { text-wrap: wrap; }
+}
+@media (min-width: 901px) {
+ .hero .hero-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+ .hero { padding-top: 52px; padding-bottom: 52px; }
+ .simple-cards { padding-bottom: 52px; }
+}
+@media (max-width: 560px) and (min-width: 375px) {
+ html[data-visitor="returning"] .site-header .wrap { flex-wrap: nowrap; padding-top: 0; padding-bottom: 0; gap: 4px; }
+ html[data-visitor="returning"] .nav { width: auto; justify-content: flex-end; gap: 0; }
+ html[data-visitor="returning"] .site-header .brand { font-size: 20px; gap: 6px; flex: none; }
+ html[data-visitor="returning"] .site-header .brand svg { width: 28px; height: 28px; }
+ html[data-visitor="returning"] .nav a { padding-left: 4px; padding-right: 4px; font-size: 16px; justify-content: center; white-space: nowrap; }
+ html[data-visitor="returning"] .nav .nav-cta { margin-left: 4px; padding-left: 8px; padding-right: 8px; }
+}
+.faq .answer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+
+@media (max-width: 560px) {
+ .final-cta h2 { font-size: 26px; line-height: 1.25; }
+ .final-cta h2 span { display: inline-block; max-width: 100%; }
+}
+html[data-visitor="returning"] .returning-note { display: flex !important; }
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="PostFIRE home">
-      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 21c4 0 5-9 10-9s6 9 10 9" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="12" r="2.4" fill="var(--on-accent)"/></svg>
-      <span>PostFIRE</span>
-    </a>
+    <a aria-label="PostFIRE home" class="brand" href="/">
+<svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><rect fill="var(--accent)" height="32" rx="8" width="32"></rect><path d="M6 21c4 0 5-9 10-9s6 9 10 9" fill="none" stroke="var(--on-accent)" stroke-linecap="round" stroke-width="2.6"></path><circle cx="16" cy="12" fill="var(--on-accent)" r="2.4"></circle></svg>
+<span>PostFIRE</span>
+</a>
     <nav class="nav" aria-label="Main">
-      <a class="nav-link" href="#how-it-works">How it works</a>
-      <a class="nav-link" href="#privacy">Privacy</a>
-      <a class="nav-link" href="#faq">Questions</a>
-      <a class="nav-privacy-mobile" href="#privacy">Privacy</a>
+      <a class="nav-link" href="/learn/">Learn more</a>
       <a class="nav-cta" data-when="returning" href="/app/">Open my plan</a>
     </nav>
   </div>
 </header>
-
 <main id="main" tabindex="-1">
-  <span id="top"></span>
-
-  <!-- ============ HERO ============ -->
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="returning-note" data-when="returning">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="returning-note" data-when="returning">
+<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="20"><path d="M20 6 9 17l-5-5"></path></svg>
           Welcome back. You have a plan saved in this browser.
         </p>
-        <p class="eyebrow" data-when="new">For people who retired early, or are about to</p>
-        <h1 id="hero-title">See how you could keep more of your savings after retiring early.</h1>
-        <p class="lead">PostFIRE lets you explore, year by year, ways to lower taxes in retirement and leave more to your family. Compare scenarios for Roth conversions, Medicare, Social Security, and moving to another state.</p>
-
-        <div class="actions">
-          <a class="btn btn-primary" data-when="new" href="/app/?start=new">Start my plan</a>
-          <a class="btn btn-primary" data-when="returning" href="/app/">Open my saved plan</a>
-          <a class="btn" href="/app/?start=sample">Try with sample household</a>
-          <a class="btn btn-quiet" data-when="returning" href="/app/?start=new">Start a new plan</a>
-        </div>
-        <p class="hero-free" id="hero-free"><span>Free to use</span><span aria-hidden="true">·</span><span>Your plan stays in your browser.</span></p>
-        <p class="hint" data-when="new">The sample opens a made-up couple's dashboard, so you can see the results before entering any of your own numbers.</p>
-        <p class="hint" data-when="returning">Viewing the sample won't change your saved plan. Starting a new plan would replace it, and the planner will ask you to confirm first.</p>
-        <p class="disclaimer-short">Educational planning estimates only. Not tax, legal, or investment advice. <a href="#trust">Read the full note</a>.</p>
-      </div>
-
-      <figure class="preview">
-        <figcaption class="preview-cap">
-          <span class="preview-label">Sample plan for a made-up couple</span>
-          <span class="preview-sub"><span class="desktop-only">Three strategies and net worth. Estimates for this example only; your results will differ.</span><span class="mobile-only">Two of the three strategies — estimates only; your results will differ.</span></span>
-        </figcaption>
-        <div class="preview-frame">
-          <button
-            type="button"
-            id="preview-enlarge-btn"
-            class="preview-trigger"
-            aria-label="Enlarge sample PostFIRE dashboard preview"
-            aria-haspopup="dialog"
-          >
-            <picture>
-              <source media="(max-width: 760px) and (prefers-color-scheme: dark)" srcset="/preview-mobile-dark.webp" width="994" height="1027" />
-              <source media="(max-width: 760px)" srcset="/preview-mobile-light.webp" width="994" height="1027" />
-              <source media="(prefers-color-scheme: dark)" srcset="/preview-desktop-dark.webp" width="2392" height="1569" />
-              <img src="/preview-desktop-light.webp" width="2392" height="1569" alt="Sample PostFIRE dashboard for a made-up couple, comparing retirement strategies by taxes and the amount left to heirs." />
-            </picture>
-            <span class="preview-zoom-hint" aria-hidden="true">Enlarge</span>
-          </button>
-        </div>
-      </figure>
+      <h1 id="hero-title">See how much you could save on taxes in retirement.</h1>
+      <p class="lead">A free, year-by-year plan for early retirees — Roth conversions, Medicare costs, Social Security timing, and what your family inherits.</p>
+      <div class="actions cta">
+      <a class="btn btn-primary" data-when="returning" href="/app/">Open my saved plan</a>
+      <a class="btn btn-primary cta-sample" href="/app/?start=sample">Explore a sample plan</a>
+      <a class="btn" data-when="new" href="/app/?start=new">Start my own plan</a>
+      <a class="btn btn-quiet" data-when="returning" href="/app/?start=new">Start a new plan</a>
     </div>
-  </section>
-
-  <!-- ============ PRIVACY STRIP ============ -->
-  <aside class="privacy-strip" id="privacy-promise" aria-label="Privacy promise">
-    <div class="wrap privacy-strip-inner">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-      <p><strong>Your plan stays in your browser.</strong> No account needed.</p>
-      <a href="#privacy">How your privacy works</a>
     </div>
-  </aside>
+    <figure class="preview">
+<figcaption class="preview-cap"><span class="preview-label">Sample plan for a made-up couple.</span></figcaption>
+<div class="preview-frame">
+<button aria-haspopup="dialog" aria-label="Enlarge sample PostFIRE dashboard preview" class="preview-trigger" id="preview-enlarge-btn" type="button">
+<picture>
+<source height="1027" media="(max-width: 760px) and (prefers-color-scheme: dark)" srcset="/preview-mobile-dark.webp" width="994"/>
+<source height="1027" media="(max-width: 760px)" srcset="/preview-mobile-light.webp" width="994"/>
+<source height="1569" media="(prefers-color-scheme: dark)" srcset="/preview-desktop-dark.webp" width="2392"/>
+<img alt="Sample PostFIRE dashboard for a made-up couple, comparing retirement strategies by taxes and the amount left to heirs." height="1569" src="/preview-desktop-light.webp" width="2392"/>
+</picture>
+<span aria-hidden="true" class="preview-zoom-hint">Enlarge</span>
+</button>
+</div>
+</figure>
+  </div>
+</section>
 
-  <!-- ============ PRIVACY (full) ============ -->
-  <section class="section" id="privacy" aria-labelledby="privacy-title">
-    <div class="wrap">
-      <div class="privacy-panel">
-        <div class="privacy-intro">
-          <p class="eyebrow">Your privacy</p>
-          <h2 id="privacy-title">How PostFIRE protects your numbers</h2>
-          <p class="lead" style="margin-top:10px">A good retirement plan needs real numbers. PostFIRE is built so those numbers stay on your device.</p>
-        </div>
-        <ul class="privacy-points">
-          <li>
-            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></div>
-            <div><h3>Stored only in your browser</h3><p>Your plan is saved in this browser, on this device, and encrypted with AES-256 before it is stored.</p></div>
-          </li>
-          <li>
-            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="m3 3 18 18"/></svg></div>
-            <div><h3>No account, and your plan isn't sent to us</h3><p>There's nothing to sign up for. The planner runs in your browser, and its security settings block it from sending your plan anywhere. As with any website, the hosting provider receives the normal request your browser makes to load the page.</p></div>
-          </li>
-          <li>
-            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg></div>
-            <div><h3>We never see your numbers</h3><p>No analytics, no tracking, and no advertising scripts on this page or in the planner.</p></div>
-          </li>
-          <li>
-            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div>
-            <div><h3>Back up or delete any time</h3><p>Download an encrypted backup file (<code>.fire-backup</code>) protected by a passphrase you choose, restore it on another device, or erase the plan saved in this browser. Keep your passphrase safe; PostFIRE cannot recover it.</p></div>
-          </li>
-          <li>
-            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-            <div><h3>Optional passphrase lock</h3><p>Add a passphrase so your plan stays locked until you enter it.</p></div>
-          </li>
-        </ul>
-        <div class="privacy-foot">
-          <div class="honest">
-            <strong>Good to know:</strong> unless you turn on the optional passphrase lock, anyone who can use this browser on this device can open your plan. Browsers can also clear stored data, so keep an encrypted backup if your plan matters to you.
-          </div>
-          <div class="actions privacy-cta">
-            <a class="btn btn-primary" data-when="new" href="/app/?start=new">Start my plan</a>
-            <a class="btn btn-primary" data-when="returning" href="/app/">Open my saved plan</a>
-            <a class="btn" href="/app/?start=sample">Try with sample household</a>
-            <a class="quiet-link" href="/app/?restore=1">Have a backup? Restore it</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="simple-cards" aria-label="About PostFIRE">
+  <div class="wrap">
+    <ul class="simple-grid">
+      <li><h2>Starts simple, grows with you.</h2><p>Begin with a few numbers. Add your home, pensions, and accounts whenever you're ready, and each detail sharpens your plan.</p></li>
+      <li><h2>Private by design.</h2><p>Your plan lives in your browser. No account, no tracking, and we never see your numbers.</p></li>
+      <li><h2>Free. Our take, your call.</h2><p>PostFIRE is a free planning tool, not a financial advisor. Use it to explore your options, then confirm with your own tax professional.</p></li>
+    </ul>
+  </div>
+</section>
 
-  <!-- ============ WHAT IT HELPS WITH ============ -->
-  <section class="section alt" id="what" aria-labelledby="what-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">What PostFIRE helps with</p>
-        <h2 id="what-title">Decisions that affect one another</h2>
-        <p class="lead">Each choice affects the others. A Roth conversion usually raises this year's income, which can change your health insurance help that year or your Medicare premiums two years later. PostFIRE estimates these effects side by side, year by year.</p>
-      </div>
-      <div class="feature-grid">
-        <article class="feature">
-          <h3>Roth conversions</h3>
-          <div class="feature-desktop"><p>Moving money from a traditional IRA or 401(k) into a Roth account. You usually pay income tax this year on the part that hasn't been taxed before. Later Roth withdrawals can be tax-free if you meet the age and five-year rules. PostFIRE estimates and compares conversion amounts for each year.</p></div>
-          <div class="feature-mobile">
-            <p class="feature-brief">Move money into a Roth account.</p>
-            <details class="feature-more">
-              <summary><span>Details<span class="visually-hidden">: Roth conversions</span></span></summary>
-              <div class="feature-detail"><p>Moving money from a traditional IRA or 401(k) into a Roth account. You usually pay income tax this year on the part that hasn't been taxed before. Later Roth withdrawals can be tax-free if you meet the age and five-year rules. PostFIRE estimates and compares conversion amounts for each year.</p></div>
-            </details>
-          </div>
-        </article>
-        <article class="feature">
-          <h3>Tax brackets</h3>
-          <div class="feature-desktop"><p>Your tax bracket is the rate on your next dollar of income. Only income above a bracket's starting point is taxed at the higher rate. Converting in a lower bracket during a lower-income year can cost less than waiting, but not always.</p></div>
-          <div class="feature-mobile">
-            <p class="feature-brief">Compare taxes across different years.</p>
-            <details class="feature-more">
-              <summary><span>Details<span class="visually-hidden">: Tax brackets</span></span></summary>
-              <div class="feature-detail"><p>Your tax bracket is the rate on your next dollar of income. Only income above a bracket's starting point is taxed at the higher rate. Converting in a lower bracket during a lower-income year can cost less than waiting, but not always.</p></div>
-            </details>
-          </div>
-        </article>
-        <article class="feature">
-          <h3>Medicare premiums (IRMAA)</h3>
-          <div class="feature-desktop"><p>IRMAA (income-related monthly adjustment amount) is an extra charge on Medicare Part B and Part D premiums when your income from two years earlier was above certain levels. In 2026, it starts above $218,000 for married couples filing jointly. You can ask the planner to limit conversions to stay under those lines.</p></div>
-          <div class="feature-mobile">
-            <p class="feature-brief">See how income affects Medicare costs.</p>
-            <details class="feature-more">
-              <summary><span>Details<span class="visually-hidden">: Medicare premiums (IRMAA)</span></span></summary>
-              <div class="feature-detail"><p>IRMAA (income-related monthly adjustment amount) is an extra charge on Medicare Part B and Part D premiums when your income from two years earlier was above certain levels. In 2026, it starts above $218,000 for married couples filing jointly. You can ask the planner to limit conversions to stay under those lines.</p></div>
-            </details>
-          </div>
-        </article>
-        <article class="feature">
-          <h3>Required withdrawals (RMDs)</h3>
-          <div class="feature-desktop"><p>Required minimum distributions are yearly withdrawals the tax rules make you take from most pre-tax accounts (traditional IRA or 401(k) savings, taxed when you withdraw them), starting at 73, or at 75 if you were born in 1960 or later. Earlier Roth conversions can make later required withdrawals smaller.</p></div>
-          <div class="feature-mobile">
-            <p class="feature-brief">Plan for withdrawals required later in life.</p>
-            <details class="feature-more">
-              <summary><span>Details<span class="visually-hidden">: Required withdrawals (RMDs)</span></span></summary>
-              <div class="feature-detail"><p>Required minimum distributions are yearly withdrawals the tax rules make you take from most pre-tax accounts (traditional IRA or 401(k) savings, taxed when you withdraw them), starting at 73, or at 75 if you were born in 1960 or later. Earlier Roth conversions can make later required withdrawals smaller.</p></div>
-            </details>
-          </div>
-        </article>
-        <article class="feature">
-          <h3>Health coverage before Medicare</h3>
-          <div class="feature-desktop"><p>If you retire before 65, you may buy coverage through the ACA (Affordable Care Act) Marketplace. Help with premiums depends on income. Starting in 2026, this help generally ends completely when household income is above 400% of the federal poverty level. Add health coverage to your plan to include it.</p></div>
-          <div class="feature-mobile">
-            <p class="feature-brief">Include health coverage before age 65.</p>
-            <details class="feature-more">
-              <summary><span>Details<span class="visually-hidden">: Health coverage before Medicare</span></span></summary>
-              <div class="feature-detail"><p>If you retire before 65, you may buy coverage through the ACA (Affordable Care Act) Marketplace. Help with premiums depends on income. Starting in 2026, this help generally ends completely when household income is above 400% of the federal poverty level. Add health coverage to your plan to include it.</p></div>
-            </details>
-          </div>
-        </article>
-        <article class="feature">
-          <h3>Social Security timing</h3>
-          <div class="feature-desktop"><p>Change your claiming age to 62, 67, 70, or another age in between, and see how your estimated benefits fit with conversions and taxes. Claiming early reduces your monthly benefit; waiting increases it until 70.</p></div>
-          <div class="feature-mobile">
-            <p class="feature-brief">Try different ages for claiming benefits.</p>
-            <details class="feature-more">
-              <summary><span>Details<span class="visually-hidden">: Social Security timing</span></span></summary>
-              <div class="feature-detail"><p>Change your claiming age to 62, 67, 70, or another age in between, and see how your estimated benefits fit with conversions and taxes. Claiming early reduces your monthly benefit; waiting increases it until 70.</p></div>
-            </details>
-          </div>
-        </article>
-        <article class="feature">
-          <h3>Choosing a state to live in</h3>
-          <div class="feature-desktop"><p>Compare staying where you are with moving to another state. The planner models 14 states: AK, AZ, CA, CO, FL, ID, NH, NV, OR, SD, TN, TX, WA, and WY. Your current state must be one of them. The comparison covers state income tax, Washington capital gains tax, and Washington and Oregon estate tax, where they apply.</p></div>
-          <div class="feature-mobile">
-            <p class="feature-brief">Your current state must be one of 14. Estate tax is modeled only for WA and OR.</p>
-            <details class="feature-more">
-              <summary><span>Details<span class="visually-hidden">: Choosing a state to live in</span></span></summary>
-              <div class="feature-detail"><p>Compare staying where you are with moving to another state. The planner models 14 states: AK, AZ, CA, CO, FL, ID, NH, NV, OR, SD, TN, TX, WA, and WY. Your current state must be one of them. The comparison covers state income tax, Washington capital gains tax, and Washington and Oregon estate tax, where they apply.</p></div>
-            </details>
-          </div>
-        </article>
-        <article class="feature">
-          <h3>What your heirs inherit</h3>
-          <div class="feature-desktop"><p>Estimate what your family may keep after taxes. This includes a simplified version of the 10-year rule that applies to most inherited retirement accounts, with the planner using the tax rate you enter for your heirs.</p></div>
-          <div class="feature-mobile">
-            <p class="feature-brief">Estimate what family keeps after taxes.</p>
-            <details class="feature-more">
-              <summary><span>Details<span class="visually-hidden">: What your heirs inherit</span></span></summary>
-              <div class="feature-detail"><p>Estimate what your family may keep after taxes. This includes a simplified version of the 10-year rule that applies to most inherited retirement accounts, with the planner using the tax rate you enter for your heirs.</p></div>
-            </details>
-          </div>
-        </article>
-      </div>
-      <div class="goal-band">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6"/></svg>
-        <p>Compare strategies that focus on paying less tax over your lifetime, leaving more to the people you care about, or balancing the two.</p>
-      </div>
+<section class="final-cta" aria-labelledby="final-title">
+  <div class="wrap">
+    <h2 id="final-title"><span>Not sure yet? Try the sample —</span> <span>it takes 30 seconds.</span></h2>
+    <div class="actions cta">
+      <a class="btn btn-primary" data-when="returning" href="/app/">Open my saved plan</a>
+      <a class="btn btn-primary cta-sample" href="/app/?start=sample">Explore a sample plan</a>
+      <a class="btn" data-when="new" href="/app/?start=new">Start my own plan</a>
+      <a class="btn btn-quiet" data-when="returning" href="/app/?start=new">Start a new plan</a>
     </div>
-  </section>
-
-  <!-- ============ HOW IT WORKS ============ -->
-  <section class="section" id="how-it-works" aria-labelledby="how-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">How it works</p>
-        <h2 id="how-title">Three short steps, then your plan</h2>
-        <p class="lead">Enter what you know now. Optional details can wait, and you can change anything later.</p>
-      </div>
-      <ol class="steps">
-        <li class="step">
-          <div class="step-num" aria-hidden="true">1</div>
-          <p class="step-label">Who is this plan for?</p>
-          <h3>Enter your household details</h3>
-          <p>Whether you're planning as a couple or on your own, your ages, when you plan to retire, and the state you live in now (choose from the 14 states supported).</p>
-        </li>
-        <li class="step">
-          <div class="step-num" aria-hidden="true">2</div>
-          <p class="step-label">Accounts &amp; Property</p>
-          <h3>Add your accounts and property</h3>
-          <p>Pre-tax retirement accounts, Roth accounts, savings and investments, and any home or other property you own.</p>
-        </li>
-        <li class="step">
-          <div class="step-num" aria-hidden="true">3</div>
-          <p class="step-label">Spending &amp; Income</p>
-          <h3>Set spending and income</h3>
-          <p>What you expect to spend each year, plus Social Security, pensions, and anything else you'd like to include.</p>
-        </li>
-      </ol>
-      <div class="result-row">
-        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
-        <div>
-          <h3>Then see your plan</h3>
-          <p style="color:var(--text-secondary)">Compare strategies, adjust anything, and print or save a report to review with your tax professional or advisor.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ TRUST ============ -->
-  <section class="section alt" id="trust" aria-labelledby="trust-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Good to know</p>
-        <h2 id="trust-title">Clear about what this is, and what it isn't</h2>
-      </div>
-      <div class="trust-grid">
-        <div class="trust-item trust-wide">
-          <h3>For education and planning</h3>
-          <p>PostFIRE is a general educational tool that applies the same model to the numbers you enter. Results are estimates based on your inputs and assumptions about inflation, investment returns, and current law, and actual results may differ. PostFIRE does not provide tax, legal, or investment advice and does not recommend buying or selling investments. Using PostFIRE does not create an advisory, fiduciary, or client relationship. It models U.S. federal rules and 14 states only, and it is not affiliated with the IRS (Internal Revenue Service), Social Security, Medicare, or the ACA Marketplace. Review important decisions, such as Roth conversions, which generally cannot be undone, with a qualified tax professional, such as a CPA or enrolled agent, or an estate attorney or financial planner.</p>
-        </div>
-        <div class="trust-item">
-          <h3>Tax years modeled</h3>
-          <p>Uses tax rules version <span data-tax="version">2027.01.0</span>, which includes published 2026 and 2027 federal tax, Medicare, and ACA figures, plus state rules for 14 states. Last checked <span data-tax="verified">December 28, 2026</span>. New plans start in the current calendar year. For years after the published figures, the planner adjusts most amounts for an assumed 2.5% annual inflation and assumes a steady 6% annual investment return.</p>
-        </div>
-        <div class="trust-item">
-          <h3>Enacted law only</h3>
-          <p>The planner follows enacted U.S. and state tax law only. It does not model proposed changes. It includes laws already enacted that start or end later, such as Washington's income tax beginning in 2028 and the end of the extra senior deduction after 2028. Years beyond the published figures use the projection assumptions described above. When PostFIRE updates its tax rules, saved plans show what changed.</p>
-        </div>
-        <div class="trust-item trust-wide">
-          <h3>Open about its sources and limits</h3>
-          <p>PostFIRE uses published figures from sources including the IRS (Internal Revenue Service), CMS (Centers for Medicare &amp; Medicaid Services), HHS (Health and Human Services), the Social Security Administration, state tax agencies, the Bureau of Labor Statistics, and Tax Foundation state tax tables. Each plan's dashboard and printed Plan Report list the sources used and what isn't modeled, such as itemized deductions, the limit on state and local tax deductions (SALT), the alternative minimum tax (AMT), and married-filing-separately returns.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ FAQ ============ -->
-  <section class="section" id="faq" aria-labelledby="faq-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Questions</p>
-        <h2 id="faq-title">Common questions</h2>
-      </div>
-      <div class="faq">
-        <details>
-          <summary>Do I need an account?</summary>
-          <div class="answer"><p>No. There are no accounts, passwords to create, or email addresses to give. Your plan is saved in your own browser.</p></div>
-        </details>
-        <details>
-          <summary>Is PostFIRE free?</summary>
-          <div class="answer"><p>Yes. PostFIRE is free to use, and you don't need an account.</p></div>
-        </details>
-        <details>
-          <summary>Can I look around before entering my numbers?</summary>
-          <div class="answer"><p>Yes. Choose "Try with sample household" to open a made-up couple's dashboard, conversion schedule, and Plan Report. Viewing the sample won't change a plan you already have saved.</p></div>
-        </details>
-        <details>
-          <summary>Can I trust the math?</summary>
-          <div class="answer"><p>PostFIRE uses published tax figures from agencies including the IRS, CMS, HHS, the Social Security Administration, and state tax agencies, and each plan's dashboard and Plan Report list the sources and tax rules version used. It compares several conversion strategies year by year and shows why it estimates an amount.</p><p>It is still a planning estimate. It simplifies some parts of a tax return, and it can't predict future law or investment returns. Use it to understand your options, and confirm big decisions with a professional.</p></div>
-        </details>
-        <details>
-          <summary>What if I'm not married?</summary>
-          <div class="answer"><p>That's fine. In the first step, choose "Just me." The planner uses the single filing status and plans around one person's ages, accounts, and benefits. You can change the filing status if you file as head of household. Unmarried partners need a separate plan for each person.</p></div>
-        </details>
-        <details>
-          <summary>Which states does PostFIRE support?</summary>
-          <div class="answer"><p>PostFIRE models 14 states: Alaska, Arizona, California, Colorado, Florida, Idaho, Nevada, New Hampshire, Oregon, South Dakota, Tennessee, Texas, Washington, and Wyoming. Your current state needs to be one of these. You can compare staying with up to two other states at a time.</p></div>
-        </details>
-        <details>
-          <summary>What happens to my plan if I switch computers?</summary>
-          <div class="answer"><p>Your plan stays in the browser where you made it. It doesn't sync between devices. To move it, download an encrypted <code>.fire-backup</code> file from <strong>Vault &amp; Backup</strong> in the planner, then <a href="/app/?restore=1">restore it</a> in the browser on your other device.</p></div>
-        </details>
-        <details>
-          <summary>How do I delete my data?</summary>
-          <div class="answer"><p>Open <strong>Vault &amp; Backup</strong> in the planner and choose "Wipe All Local Data," then confirm. You can also clear this site's data in your browser settings. Nothing is left on a server, because your plan was never sent to one. Deleting the plan in this browser does not delete backup files you downloaded or reports you printed or shared.</p></div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ FINAL CTA ============ -->
-  <section class="final-cta" aria-labelledby="final-title">
-    <div class="wrap">
-      <h2 id="final-title">Ready when you are.</h2>
-      <p class="lead" data-when="new">Start your own plan, or look around the sample household first.</p>
-      <p class="lead" data-when="returning">Open the plan saved in this browser, or look around the sample household. Viewing the sample won't change your saved plan.</p>
-      <div class="actions">
-        <a class="btn btn-primary" data-when="new" href="/app/?start=new">Start my plan</a>
-        <a class="btn btn-primary" data-when="returning" href="/app/">Open my saved plan</a>
-        <a class="btn" href="/app/?start=sample">Try with sample household</a>
-      </div>
-      <p class="disclaimer-short">Educational planning estimates only. Not tax, legal, or investment advice. <a href="#trust">Read the full note</a>.</p>
-    </div>
-  </section>
+  </div>
+</section>
 </main>
-
 <footer class="site-footer">
   <div class="wrap">
-    <span>PostFIRE · A private retirement tax planner</span>
+    <p class="footer-legal">Educational planning estimates only. Not tax, legal, or investment advice.</p>
     <nav aria-label="Footer">
-      <a href="#how-it-works">How it works</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#trust">Good to know</a>
-      <a href="#faq">Questions</a>
-      <a href="/app/?restore=1">Restore a backup</a>
-      <a data-when="returning" href="/app/">Open my plan</a>
+      <a href="/learn/">Learn more</a>
+      <a href="/learn/#privacy">Privacy</a>
     </nav>
-    <p class="footer-legal">General planning estimates for educational purposes only. Not tax, legal, or investment advice, and not a guarantee of results. Tax rules version <span data-tax="version">2027.01.0</span>.</p>
   </div>
 </footer>
-
-<!--
-  Returning-user check.
-  Plans are stored encrypted in your browser's storage on this device, mainly in IndexedDB, with an encrypted recovery copy in localStorage (postfire-journal-v1). This check only uses IndexedDB:
-  database "firecrew-local-vault-v1" (name kept after the PostFIRE rename), object store "plans", record key "primary".
-  This script only checks whether that record EXISTS. It never reads or decrypts the plan, and never creates the database.
-  Production: ship as /landing.js because the CSP is script-src 'self'.
--->
-
-<div id="preview-lightbox" class="lightbox-backdrop" hidden>
-  <div
-    id="preview-lightbox-panel"
-    class="lightbox-panel"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="preview-lightbox-title"
-  >
-    <div class="lightbox-header">
-      <h2 id="preview-lightbox-title" class="lightbox-title">
+<div class="lightbox-backdrop" hidden="" id="preview-lightbox">
+<div aria-labelledby="preview-lightbox-title" aria-modal="true" class="lightbox-panel" id="preview-lightbox-panel" role="dialog">
+<div class="lightbox-header">
+<h2 class="lightbox-title" id="preview-lightbox-title">
         Sample PostFIRE dashboard — estimates for a made-up couple; your results will differ
       </h2>
-      <button type="button" id="preview-lightbox-close" class="lightbox-close">
+<button class="lightbox-close" id="preview-lightbox-close" type="button">
         Close
       </button>
-    </div>
-    <div class="lightbox-body">
-      <img
-        id="preview-lightbox-img"
-        src="/preview-desktop-light.webp"
-        width="2392"
-        height="1569"
-        alt="Enlarged sample PostFIRE dashboard for a made-up couple, comparing retirement strategies by taxes and the amount left to heirs."
-      />
-    </div>
-  </div>
+</div>
+<div class="lightbox-body">
+<img alt="Enlarged sample PostFIRE dashboard for a made-up couple, comparing retirement strategies by taxes and the amount left to heirs." height="1569" id="preview-lightbox-img" src="/preview-desktop-light.webp" width="2392"/>
+</div>
+</div>
 </div>
 <script src="/landing.js" defer></script>
 </body>

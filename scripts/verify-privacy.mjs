@@ -20,12 +20,21 @@ const ALLOWED_NAMESPACE_PREFIXES = [
   "https://react.dev/errors",
 ];
 
-// Exact allowlist for canonical / Open Graph metadata on the landing page only
+// Exact allowlists for canonical / Open Graph metadata on the landing and Learn more pages only
 const ALLOWED_OWN_ORIGIN_META_TAGS = [
   /<link\s+rel="canonical"\s+href="https:\/\/postfire\.app\/"\s*\/?>/g,
   /<meta\s+property="og:url"\s+content="https:\/\/postfire\.app\/"\s*\/?>/g,
   /<meta\s+property="og:image"\s+content="https:\/\/postfire\.app\/og-image\.png"\s*\/?>/g,
 ];
+
+const ALLOWED_META_BY_FILE = {
+  "index.html": ALLOWED_OWN_ORIGIN_META_TAGS,
+  "learn/index.html": [
+    /<link\s+rel="canonical"\s+href="https:\/\/postfire\.app\/learn\/"\s*\/?>/g,
+    /<meta\s+property="og:url"\s+content="https:\/\/postfire\.app\/learn\/"\s*\/?>/g,
+    /<meta\s+property="og:image"\s+content="https:\/\/postfire\.app\/og-image\.png"\s*\/?>/g,
+  ],
+};
 
 export function scanContent(relPath, content) {
   const violations = [];
@@ -34,8 +43,8 @@ export function scanContent(relPath, content) {
     if (m) violations.push({ file: relPath, rule: name, match: m[0] });
   }
   let sanitized = content;
-  if (relPath === "index.html") {
-    for (const tagRe of ALLOWED_OWN_ORIGIN_META_TAGS) {
+  if (Object.hasOwn(ALLOWED_META_BY_FILE, relPath)) {
+    for (const tagRe of ALLOWED_META_BY_FILE[relPath]) {
       sanitized = sanitized.replace(tagRe, "");
     }
   }
@@ -68,7 +77,7 @@ if (process.argv[1] && process.argv[1].endsWith("verify-privacy.mjs")) {
     process.exit(1);
   }
 
-  const requiredFiles = ["index.html", "app/index.html", "landing.js"];
+  const requiredFiles = ["index.html", "learn/index.html", "app/index.html", "landing.js"];
   const missing = requiredFiles.filter((f) => !existsSync(join(distDir, f)));
   if (missing.length > 0) {
     console.error("PRIVACY VERIFICATION FAILED: missing required build outputs:", missing.join(", "));
