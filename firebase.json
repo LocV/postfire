@@ -7,13 +7,6 @@
       "**/node_modules/**"
     ],
     "cleanUrls": true,
-    "redirects": [
-      {
-        "source": "/app",
-        "destination": "/app/",
-        "type": 301
-      }
-    ],
     "rewrites": [
       {
         "source": "/app/**",
@@ -113,6 +106,7 @@
           }
         ]
       }
-    ]
+    ],
+    "trailingSlash": true
   }
 }
