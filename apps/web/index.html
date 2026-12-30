@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PostFIRE — Plan the years after early retirement</title>
+<meta name="description" content="PostFIRE is a private retirement tax planner for people who retired early or are about to. Explore and compare scenarios for Roth conversions, Medicare, Social Security, state moves, and what your heirs inherit. Your numbers stay in your browser." />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)" />
+<link rel="canonical" href="https://postfire.app/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="PostFIRE" />
+<meta property="og:title" content="PostFIRE — Plan the years after early retirement" />
+<meta property="og:description" content="A private planner for Roth conversions, taxes, Medicare premiums, health coverage before 65, Social Security, state moves, and what your heirs inherit. Your numbers stay in your browser." />
+<meta property="og:url" content="https://postfire.app/" />
+<meta property="og:image" content="https://postfire.app/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="See how you could keep more of your savings after retiring early." />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M6 21c4 0 5-9 10-9s6 9 10 9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='12' r='2.4' fill='%23fff'/%3E%3C/svg%3E" />
+<style>
+/* ===== Tokens: copied from apps/web/src/styles/app.css (:root and [data-theme="dark"]) ===== */
+:root {
+  --bg-base: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f5f6f8;
+  --text-primary: #14171f;
+  --text-secondary: #535c6e;
+  --text-tertiary: #596273;
+  --border-default: #d8dee8;
+  --border-subtle: #e9edf3;
+  --accent: #2563eb;
+  --accent-subtle: rgba(37, 99, 235, 0.09);
+  --on-accent: #ffffff;
+  --success: #15803d;
+  --success-subtle: rgba(21, 128, 61, 0.10);
+  --warning: #b45309;
+  --warning-subtle: rgba(180, 83, 9, 0.10);
+  --bar-a: #2563eb;
+  --bar-b: #0891b2;
+  --bar-other: #94a3b8;
+  --bar-home: #d97706;
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --maxw: 1160px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-base: #0f1218;
+    --bg-elevated: #161b24;
+    --bg-surface: #161b24;
+    --bg-subtle: #1d2430;
+    --text-primary: #f1f5f9;
+    --text-secondary: #9aa6bc;
+    --text-tertiary: #9aa6bc;
+    --border-default: #2d3748;
+    --border-subtle: #232b3a;
+    --accent: #60a5fa;
+    --accent-subtle: rgba(96, 165, 250, 0.14);
+    --on-accent: #0b1120;
+    --success: #4ade80;
+    --success-subtle: rgba(74, 222, 128, 0.12);
+    --warning: #fbbf24;
+    --warning-subtle: rgba(251, 191, 36, 0.12);
+    --bar-a: #60a5fa;
+    --bar-b: #22d3ee;
+    --bar-other: #64748b;
+    --bar-home: #f59e0b;
+    color-scheme: dark;
+  }
+}
+/* Manual override hooks (not exposed in UI on the landing page) */
+:root[data-theme="light"] {
+  --bg-base: #ffffff; --bg-elevated: #ffffff; --bg-surface: #ffffff; --bg-subtle: #f5f6f8;
+  --text-primary: #14171f; --text-secondary: #535c6e; --text-tertiary: #596273;
+  --border-default: #d8dee8; --border-subtle: #e9edf3; --accent: #2563eb;
+  --accent-subtle: rgba(37, 99, 235, 0.09); --on-accent: #ffffff; --success: #15803d;
+  --success-subtle: rgba(21, 128, 61, 0.10); --warning: #b45309; --warning-subtle: rgba(180, 83, 9, 0.10);
+  --bar-a: #2563eb; --bar-b: #0891b2; --bar-other: #94a3b8; --bar-home: #d97706; color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg-base: #0f1218; --bg-elevated: #161b24; --bg-surface: #161b24; --bg-subtle: #1d2430;
+  --text-primary: #f1f5f9; --text-secondary: #9aa6bc; --text-tertiary: #9aa6bc;
+  --border-default: #2d3748; --border-subtle: #232b3a; --accent: #60a5fa;
+  --accent-subtle: rgba(96, 165, 250, 0.14); --on-accent: #0b1120; --success: #4ade80;
+  --success-subtle: rgba(74, 222, 128, 0.12); --warning: #fbbf24; --warning-subtle: rgba(251, 191, 36, 0.12);
+  --bar-a: #60a5fa; --bar-b: #22d3ee; --bar-other: #64748b; --bar-home: #f59e0b; color-scheme: dark;
+}
+
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+h1 { font-size: clamp(36px, 4.6vw, 56px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 750; }
+h2 { font-size: clamp(28px, 3vw, 38px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; }
+h3 { font-size: 21px; line-height: 1.35; font-weight: 700; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+.skip-link {
+  position: absolute; left: 16px; top: -80px; z-index: 100;
+  background: var(--accent); color: var(--on-accent); padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.eyebrow { font-size: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+.lead { font-size: 20px; color: var(--text-secondary); max-width: 720px; }
+.section { padding: 88px 0; }
+.section-head { max-width: 760px; margin-bottom: 44px; }
+.section-head .lead { margin-top: 16px; }
+.alt { background: var(--bg-subtle); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 12px 24px; border-radius: var(--radius-btn);
+  font-size: 18px; font-weight: 650; line-height: 1.2; text-decoration: none;
+  border: 1.5px solid var(--border-default); background: var(--bg-elevated); color: var(--text-primary);
+  cursor: pointer; transition: background-color .15s ease, border-color .15s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-quiet { border-color: transparent; background: transparent; color: var(--accent); text-decoration: underline; min-height: 48px; padding: 10px 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.hint { margin-top: 16px; font-size: 17px; color: var(--text-secondary); }
+
+/* Returning-user swap: default = new visitor */
+[data-when="returning"] { display: none !important; }
+html[data-visitor="returning"] [data-when="returning"] { display: revert !important; }
+html[data-visitor="returning"] a.btn[data-when="returning"],
+html[data-visitor="returning"] .btn[data-when="returning"] { display: inline-flex !important; }
+html[data-visitor="returning"] [data-when="new"] { display: none !important; }
+
+/* ===== Header ===== */
+.site-header { border-bottom: 1px solid var(--border-subtle); background: var(--bg-base); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); font-size: 22px; font-weight: 750; letter-spacing: 0; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.nav { display: flex; align-items: center; gap: 6px; }
+.nav a { color: var(--text-secondary); text-decoration: none; font-size: 17px; font-weight: 600; padding: 10px 12px; border-radius: 8px; min-height: 44px; display: inline-flex; align-items: center; }
+.nav a:hover { color: var(--text-primary); background: var(--bg-subtle); }
+.nav .nav-cta { color: var(--accent); border: 1.5px solid var(--accent); margin-left: 8px; padding: 8px 16px; }
+.nav .nav-cta:hover { background: var(--accent-subtle); color: var(--accent); }
+
+/* ===== Hero ===== */
+.hero { padding: 72px 0 80px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.hero h1 { margin-bottom: 22px; }
+.hero .lead { font-size: 21px; }
+.hero .actions { margin-top: 32px; }
+.trust-line { display: flex; gap: 10px; align-items: flex-start; margin-top: 22px; font-size: 17px; color: var(--text-secondary); }
+.trust-line svg { flex: none; width: 22px; height: 22px; margin-top: 3px; color: var(--success); }
+.returning-note {
+  display: flex; gap: 10px; align-items: center; margin-bottom: 20px; padding: 10px 14px;
+  border-radius: 10px; background: var(--accent-subtle); color: var(--text-primary); font-size: 17px; font-weight: 600; width: fit-content;
+}
+.chart-card {
+  background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 20px;
+  padding: 22px 22px 16px; box-shadow: 0 18px 40px -28px rgba(20, 23, 31, 0.35);
+}
+.chart-card figcaption { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 8px; }
+.chart-title { font-size: 17px; font-weight: 700; }
+.chart-tag { font-size: 16px; color: var(--text-secondary); }
+.chart-card svg { display: block; width: 100%; height: auto; }
+.chart-legend { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 12px; font-size: 16px; color: var(--text-secondary); }
+.chart-legend li { display: flex; align-items: center; gap: 9px; }
+.swatch { width: 13px; height: 13px; border-radius: 50%; display: inline-block; flex: none; margin: 0 4px; }
+.badge-letters text { fill: #0b1120; }
+.badge-letters text.badge-c { fill: #ffffff; }
+@media (prefers-color-scheme: dark) { .badge-letters text.badge-c { fill: #161b24; } }
+:root[data-theme="light"] .badge-letters text.badge-c { fill: #ffffff; }
+:root[data-theme="dark"] .badge-letters text.badge-c { fill: #161b24; }
+.marker-c { background: var(--text-tertiary); color: #ffffff; }
+@media (prefers-color-scheme: dark) { .marker-c { color: #161b24; } }
+:root[data-theme="light"] .marker-c { color: #ffffff; }
+:root[data-theme="dark"] .marker-c { color: #161b24; }
+.marker { width: 21px; height: 21px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; color: #0b1120; font-size: 13px; font-weight: 700; font-style: normal; }
+@media (max-width: 640px) {
+    .chart-card svg .ticks { font-size: 24px; }
+  .chart-card svg .axis-label { font-size: 22px; }
+  .chart-card svg .band-label { font-size: 22px; }
+  .chart-card svg .tick-minor { display: none; }
+}
+.chart-note { margin-top: 8px; font-size: 16px; color: var(--text-secondary); }
+
+/* ===== Feature grid ===== */
+.feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.feature { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); padding: 24px 22px; }
+.feature .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-subtle); color: var(--accent); display: grid; place-items: center; margin-bottom: 16px; }
+.feature .icon svg { width: 24px; height: 24px; }
+.feature h3 { font-size: 20px; margin-bottom: 8px; }
+.feature p { color: var(--text-secondary); font-size: 17px; }
+.goal-band { margin-top: 28px; display: flex; gap: 16px; align-items: center; padding: 22px 26px; border-radius: var(--radius-card); background: var(--accent-subtle); }
+.goal-band svg { flex: none; width: 32px; height: 32px; color: var(--accent); }
+.goal-band p { font-size: 20px; font-weight: 600; }
+
+/* ===== Steps ===== */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; padding: 0; counter-reset: step; }
+.step { position: relative; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius-card); padding: 28px 24px 26px; }
+.step-num { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 750; font-size: 20px; margin-bottom: 18px; }
+.step h3 { margin-bottom: 8px; }
+.step p { color: var(--text-secondary); }
+.step .step-label { font-size: 16px; font-weight: 700; color: var(--text-tertiary); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 4px; }
+.result-row { margin-top: 24px; border: 1px dashed var(--border-default); border-radius: var(--radius-card); padding: 24px 26px; display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; background: var(--bg-elevated); }
+.result-row .arrow { width: 48px; height: 48px; border-radius: 50%; background: var(--success-subtle); color: var(--success); display: grid; place-items: center; }
+.result-row .arrow svg { width: 26px; height: 26px; }
+.outputs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; list-style: none; padding: 0; }
+.outputs li { border: 1px solid var(--border-default); background: var(--bg-subtle); border-radius: 999px; padding: 6px 14px; font-size: 16px; font-weight: 600; }
+
+/* ===== Privacy ===== */
+.privacy-panel { background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 24px; padding: 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 48px; row-gap: 0; grid-template-areas: "intro points" "foot points"; align-content: start; }
+.privacy-intro { grid-area: intro; }
+.privacy-panel .privacy-points { grid-area: points; }
+.privacy-foot { grid-area: foot; align-self: start; }
+.honest { margin-top: 28px; }
+.privacy-points { list-style: none; padding: 0; display: grid; gap: 22px; }
+.privacy-points li { display: grid; grid-template-columns: 40px 1fr; gap: 16px; }
+.privacy-points .pi { width: 40px; height: 40px; border-radius: 10px; background: var(--success-subtle); color: var(--success); display: grid; place-items: center; }
+.privacy-points .pi svg { width: 22px; height: 22px; }
+.privacy-points h3 { font-size: 19px; margin-bottom: 2px; }
+.privacy-points p { color: var(--text-secondary); font-size: 17px; }
+.honest { padding: 16px 18px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); font-size: 16px; color: var(--text-secondary); }
+.honest strong { color: var(--text-primary); }
+.privacy-cta { margin-top: 32px; }
+
+/* ===== Trust ===== */
+.trust-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.trust-item { background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius-card); padding: 24px 26px; }
+.trust-item h3 { font-size: 20px; margin-bottom: 8px; }
+.trust-item p, .trust-item li { color: var(--text-secondary); font-size: 17px; }
+.trust-item ul { padding-left: 20px; margin-top: 8px; }
+.trust-item li + li { margin-top: 4px; }
+.trust-item code { font-size: 16px; }
+
+/* ===== FAQ ===== */
+.faq { max-width: 860px; }
+.faq details { border-bottom: 1px solid var(--border-default); }
+.faq details:first-of-type { border-top: 1px solid var(--border-default); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 4px; font-size: 20px; font-weight: 650; min-height: 44px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 12px; height: 12px; border-right: 2.5px solid var(--text-secondary); border-bottom: 2.5px solid var(--text-secondary); transform: rotate(45deg); margin-top: -6px; transition: transform .15s ease; }
+.faq details[open] summary::after { transform: rotate(-135deg); margin-top: 6px; }
+.faq .answer { padding: 0 4px 24px; color: var(--text-secondary); max-width: 760px; }
+.faq .answer p + p { margin-top: 12px; }
+
+/* ===== Final CTA ===== */
+.final-cta { text-align: center; padding: 80px 0 88px; }
+.final-cta .lead { margin: 16px auto 32px; }
+.final-cta .actions { justify-content: center; }
+
+/* ===== Footer ===== */
+.site-footer { border-top: 1px solid var(--border-subtle); padding: 36px 0 44px; color: var(--text-secondary); font-size: 16px; }
+.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.site-footer a { color: var(--text-secondary); }
+.footer-legal { flex-basis: 100%; font-size: 16px; }
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-grid { gap: 40px; }
+  .privacy-panel { grid-template-columns: 1fr; grid-template-areas: "intro" "points" "foot"; row-gap: 28px; padding: 36px; }
+}
+@media (max-width: 860px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; }
+  .section { padding: 64px 0; }
+  .hero { padding: 48px 0 60px; }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 0 20px; }
+  body { font-size: 18px; }
+  .nav .nav-link { display: none; }
+  .nav .nav-cta { margin-left: 0; }
+  .feature-grid, .trust-grid { grid-template-columns: 1fr; }
+  .actions .btn:not(.btn-quiet) { width: 100%; }
+  .actions { flex-direction: column; align-items: stretch; }
+  .actions .btn-quiet { align-self: center; }
+  .privacy-panel { padding: 28px 20px; border-radius: 18px; }
+  .result-row { grid-template-columns: 1fr; gap: 14px; padding: 22px 20px; }
+  .goal-band { align-items: flex-start; padding: 20px; }
+  .goal-band p { font-size: 19px; }
+  .chart-card { padding: 18px 14px 12px; }
+  .chart-card figcaption { flex-direction: column; gap: 2px; }
+  .lead, .hero .lead { font-size: 19px; }
+  .section { padding: 56px 0; }
+}
+@media print {
+  .site-header .nav, .actions { display: none; }
+}
+
+/* ===== Rev 2 additions ===== */
+.hero { padding: 56px 0 40px; }
+.hero-copy { max-width: 900px; }
+.hero h1 { margin-bottom: 18px; }
+.hero .actions { margin-top: 28px; }
+.disclaimer-short { margin-top: 14px; font-size: 16px; color: var(--text-secondary); }
+.disclaimer-short a { color: var(--text-secondary); }
+.final-cta .disclaimer-short { margin-top: 18px; }
+.preview { margin: 44px 0 0; }
+.preview-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
+.preview-label { display: inline-block; font-size: 16px; font-weight: 700; color: var(--text-primary); background: var(--accent-subtle); border: 1px solid var(--border-default); border-radius: 999px; padding: 4px 14px; }
+.preview-sub { font-size: 16px; color: var(--text-secondary); }
+.preview-frame { border: 1px solid var(--border-default); border-radius: 18px; overflow: hidden; background: var(--bg-elevated); box-shadow: 0 24px 48px -32px rgba(20, 23, 31, 0.45); }
+.preview-frame img { display: block; width: 100%; height: auto; }
+.privacy-strip { background: var(--accent-subtle); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
+.privacy-strip-inner { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 18px; }
+.privacy-strip p { flex: 1 1 auto; }
+.privacy-strip svg { width: 26px; height: 26px; color: var(--accent); flex: none; }
+.privacy-strip p { font-size: 19px; }
+.privacy-strip a { font-weight: 650; margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; }
+.section { padding: 64px 0; }
+.section-head { margin-bottom: 32px; }
+.feature { padding: 20px 20px; }
+.feature h3 { font-size: 20px; margin-bottom: 6px; }
+.feature p { font-size: 17px; }
+.trust-wide { grid-column: 1 / -1; }
+.quiet-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+.nav a.nav-privacy-mobile { display: none; color: var(--accent); text-decoration: none; font-size: 17px; font-weight: 650; padding: 10px 12px; min-height: 44px; align-items: center; border: 1.5px solid var(--accent); border-radius: 8px; }
+.site-footer nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+.hint, .trust-line { font-size: 17px; }
+@media (max-width: 760px) {
+  .hero { padding: 36px 0 28px; }
+  .preview { margin-top: 32px; }
+  .preview-frame { max-width: 420px; }
+  .privacy-strip-inner { display: grid; grid-template-columns: auto 1fr; align-items: start; }
+  .privacy-strip a { margin-left: 0; grid-column: 2; }
+  .privacy-strip svg { margin-top: 2px; }
+  .section { padding: 48px 0; }
+}
+@media (max-width: 640px) {
+  .nav-link { display: none; }
+  .nav a.nav-privacy-mobile { display: inline-flex; }
+  html[data-visitor="returning"] .nav a.nav-privacy-mobile { display: none; }
+}
+
+/* ===== Rev 2 trim pass ===== */
+:root { --maxw: 1280px; }
+body { line-height: 1.45; }
+.site-header .wrap { min-height: 64px; }
+.section { padding: 44px 0; }
+.section-head { max-width: none; margin-bottom: 22px; }
+.section-head .lead { margin-top: 10px; max-width: 1000px; }
+.eyebrow { margin-bottom: 6px; }
+h2 { font-size: clamp(28px, 2.5vw, 34px); }
+.lead { font-size: 18px; }
+
+.hero { padding: 36px 0 32px; }
+.hero .hero-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 36px; align-items: center; }
+.hero-copy { max-width: none; }
+.hero h1 { font-size: clamp(38px, 3.5vw, 50px); line-height: 1.08; margin-bottom: 16px; text-wrap: balance; }
+.hero .lead { font-size: 20px; }
+.hero .actions { margin-top: 22px; gap: 10px; }
+.returning-note { margin-bottom: 12px; }
+.hint { margin-top: 12px; }
+.disclaimer-short { margin-top: 8px; }
+.preview { margin: 0; min-width: 0; }
+.preview-cap { align-items: center; gap: 4px 12px; margin-bottom: 8px; }
+.preview-frame { border-radius: 14px; }
+.preview-frame picture, .preview-frame img { width: 100%; }
+.mobile-only { display: none; }
+.desktop-only { display: inline; }
+
+.privacy-strip-inner { padding-top: 8px; padding-bottom: 8px; }
+.privacy-strip p { font-size: 18px; }
+.privacy-panel { padding: 28px 32px; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); column-gap: 36px; }
+.privacy-points { gap: 14px; }
+.privacy-points li { grid-template-columns: 32px 1fr; gap: 12px; }
+.privacy-points .pi { width: 32px; height: 32px; }
+.honest { margin-top: 20px; padding: 12px 14px; }
+.privacy-cta { margin-top: 18px; gap: 10px; }
+
+.feature, .privacy-points p, .trust-item p, .trust-item li, .honest, .hint, .disclaimer-short, .trust-line, .step p, #privacy .honest { font-size: 18px; }
+.feature p, .privacy-points p, .trust-item p, .trust-item li { font-size: 18px; }
+.feature-grid { gap: 12px; }
+.feature-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.feature { padding: 16px; }
+.feature h3 { margin-bottom: 6px; line-height: 1.25; text-wrap: balance; }
+.feature-mobile { display: none; }
+.goal-band { margin-top: 12px; padding: 12px 18px; }
+.goal-band p { font-size: 18px; }
+.goal-band svg { width: 26px; height: 26px; }
+
+.steps { gap: 12px; }
+.step { padding: 18px 20px; }
+.step-num { width: 34px; height: 34px; font-size: 18px; margin-bottom: 10px; }
+.step h3 { margin-bottom: 4px; line-height: 1.3; }
+.result-row { margin-top: 12px; padding: 14px 20px; gap: 14px; }
+
+.trust-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius-card); padding: 6px 24px 20px; }
+.trust-item { background: transparent; border: 0; border-radius: 0; padding: 16px 20px 0; }
+.trust-item:nth-child(2) { padding-left: 0; }
+.trust-item:nth-child(4) { padding-right: 0; }
+.trust-item.trust-wide { grid-column: 1 / -1; }
+.trust-item:first-child { padding: 16px 0; border-bottom: 1px solid var(--border-default); }
+.trust-item h3 { font-size: 19px; margin-bottom: 4px; line-height: 1.3; }
+
+.faq { max-width: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 32px; }
+.faq details { border-top: 1px solid var(--border-default); border-bottom: 0; }
+/* Close the final row: both items when the count is even, or the full-width last item when odd. */
+.faq details:last-child,
+.faq details:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--border-default); }
+.hero-free { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 12px; font-size: 16px; line-height: 1.45; color: var(--text-secondary); }
+.faq summary { padding: 10px 4px; font-size: 18px; line-height: 1.35; min-height: 48px; }
+.faq .answer { padding: 0 4px 16px; font-size: 18px; }
+
+.final-cta { padding: 44px 0; }
+.final-cta .lead { margin: 8px auto 20px; }
+.final-cta .disclaimer-short { margin-top: 12px; }
+.site-footer { padding: 18px 0 22px; }
+.site-footer .wrap { gap: 6px 32px; align-items: center; }
+.site-footer nav { gap: 0 16px; }
+
+@media (max-width: 1100px) {
+ .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+ .hero .hero-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 1024px) {
+ .privacy-panel { grid-template-columns: 1fr; grid-template-areas: "intro" "points" "foot"; row-gap: 18px; padding: 24px; }
+ .trust-grid { grid-template-columns: 1fr; }
+ .trust-item { padding: 14px 0; border-top: 1px solid var(--border-default); }
+ .trust-item:last-child { padding-bottom: 0; }
+ .trust-grid { padding-bottom: 16px; }
+}
+@media (max-width: 860px) {
+ .hero .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+ .steps { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+ .desktop-only { display: none !important; }
+ .mobile-only { display: inline; }
+ .hero { padding: 24px 0 22px; }
+ .hero h1 { font-size: 36px; margin-bottom: 12px; }
+ .hero .lead, .lead { font-size: 18px; line-height: 1.4; }
+ .hero .actions { margin-top: 18px; }
+ .preview { margin: 0; }
+ .preview-frame { max-width: none; }
+ .privacy-strip-inner { display: grid; grid-template-columns: auto minmax(0,1fr); padding-top: 10px; padding-bottom: 2px; gap: 0 10px; }
+ .privacy-strip svg { width: 22px; height: 22px; }
+ .section { padding: 32px 0; }
+ .section-head { margin-bottom: 16px; }
+ h2 { font-size: 28px; line-height: 1.2; }
+ h2, .eyebrow { text-wrap: balance; }
+
+ .privacy-panel { padding: 20px 16px; row-gap: 14px; }
+ .privacy-points { gap: 12px; }
+ .privacy-points li { display: block; }
+ .privacy-points .pi { display: none; }
+ .privacy-points h3, .privacy-points p { display: inline; line-height: 1.45; }
+ .privacy-points h3 { font-size: 18px; }
+ .privacy-points h3::after { content: ". "; }
+ .honest { margin-top: 0; }
+ .privacy-cta { margin-top: 14px; gap: 8px; }
+
+ .feature-desktop { display: none; }
+ .feature-mobile { display: block; }
+ .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-items: start; }
+ .feature { padding: 12px 12px 0; border-color: var(--border-default); border-radius: 12px; overflow-wrap: break-word; }
+ .feature h3 { font-size: 18px; margin-bottom: 6px; }
+ .feature-brief { margin-bottom: 8px; line-height: 1.4; }
+ .feature-more { border-top: 1px solid var(--border-subtle); }
+ .feature-more summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; color: var(--accent); font-size: 18px; font-weight: 650; }
+ .feature-more summary::-webkit-details-marker { display: none; }
+ .feature-more summary::after { content: "+"; font-size: 22px; line-height: 1; }
+ .feature-more[open] summary::after { content: "−"; }
+ .feature-detail { padding-bottom: 12px; }
+ .goal-band { padding: 12px; gap: 10px; }
+ .goal-band p { font-size: 18px; }
+
+ .steps { gap: 10px; }
+ .step { display: grid; grid-template-columns: 32px minmax(0,1fr); column-gap: 12px; padding: 12px 14px; }
+ .step-num { grid-column: 1; grid-row: 1 / span 3; width: 32px; height: 32px; margin: 0; }
+ .step > :not(.step-num) { grid-column: 2; }
+ .step .step-label { margin-bottom: 0; letter-spacing: .02em; }
+ .result-row { display: block; padding: 12px 14px; }
+ .result-row .arrow { display: none; }
+
+ .trust-grid { padding: 4px 16px 16px; }
+ .trust-item, .trust-item:first-child { padding: 12px 0; }
+ .trust-item:last-child { padding-bottom: 0; }
+ .trust-item h3 { display: inline; font-size: 18px; }
+ .trust-item h3::after { content: ". "; }
+ .trust-item p { display: inline; }
+ .trust-item:first-child h3 { display: block; margin-bottom: 6px; }
+ .trust-item:first-child h3::after { content: none; }
+ .trust-item:first-child p { display: block; }
+
+ .faq { grid-template-columns: 1fr; }
+ .faq details:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+ .faq details:last-child { border-bottom: 1px solid var(--border-default); }
+ .final-cta { padding: 32px 0; }
+ .actions { gap: 8px; }
+ .btn { padding-top: 10px; padding-bottom: 10px; }
+}
+@media (max-width: 640px) {
+ .wrap { padding: 0 16px; }
+}
+@media (max-width: 350px) {
+ .feature-grid { grid-template-columns: 1fr; }
+}
+@media print {
+ .feature-desktop { display: block !important; }
+ .feature-mobile { display: none !important; }
+}
+
+/* Polish */
+@media (min-width:1025px) {
+ .trust-item:nth-child(4) { padding-left:0; padding-right:0; margin-top:16px; border-top:1px solid var(--border-default); }
+}
+@media (min-width:761px) {
+ .faq details:last-child:nth-child(odd) { grid-column:1 / -1; }
+}
+@media (min-width:1101px) {
+ .hero .hero-grid { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
+ .hero h1 { font-size:46px; }
+}
+@media (max-width:760px) {
+ .feature-grid { align-items:stretch; }
+ .feature { display:flex; flex-direction:column; }
+ .feature-mobile { display:flex; flex-direction:column; flex:1; }
+ .feature-more { margin-top:auto; }
+ .disclaimer-short a { white-space:nowrap; }
+}
+.brand { min-height:44px; }
+.footer-legal { font-size:18px; }
+@media (min-width:641px) and (max-width:760px) {
+ .preview { max-width:480px; width:100%; margin:0 auto; }
+}
+
+/* Light-mode link contrast polish & desktop preview click-to-enlarge */
+.privacy-strip a { color: #1d4ed8; }
+@media (prefers-color-scheme: dark) {
+  .privacy-strip a { color: var(--accent); }
+}
+.preview-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  position: relative;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.preview-trigger:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.preview-zoom-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(15, 18, 24, 0.82);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+}
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 13, 20, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.lightbox-backdrop[hidden] {
+  display: none;
+}
+.lightbox-panel {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  max-width: min(1240px, 96vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+.lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.lightbox-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.lightbox-close {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lightbox-close:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.lightbox-body {
+  overflow: auto;
+  padding: 16px;
+  background: var(--bg-subtle);
+}
+.lightbox-body img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 120px);
+  object-fit: contain;
+  border-radius: 8px;
+}
+.lightbox-panel {
+  max-height: calc(100vh - 16px);
+}
+.lightbox-body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 0;
+}
+@media (max-width: 760px) {
+  .lightbox-backdrop { padding: 8px; }
+  .lightbox-body { padding: 8px; overflow: auto; }
+  .lightbox-body img {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+  }
+  .lightbox-panel { max-width: 100vw; width: 100%; }
+}
+main#main:focus { outline: none; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="PostFIRE home">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 21c4 0 5-9 10-9s6 9 10 9" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="12" r="2.4" fill="var(--on-accent)"/></svg>
+      <span>PostFIRE</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav-link" href="#how-it-works">How it works</a>
+      <a class="nav-link" href="#privacy">Privacy</a>
+      <a class="nav-link" href="#faq">Questions</a>
+      <a class="nav-privacy-mobile" href="#privacy">Privacy</a>
+      <a class="nav-cta" data-when="returning" href="/app/">Open my plan</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <span id="top"></span>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="returning-note" data-when="returning">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Welcome back. You have a plan saved in this browser.
+        </p>
+        <p class="eyebrow" data-when="new">For people who retired early, or are about to</p>
+        <h1 id="hero-title">See how you could keep more of your savings after retiring early.</h1>
+        <p class="lead">PostFIRE lets you explore, year by year, ways to lower taxes in retirement and leave more to your family. Compare scenarios for Roth conversions, Medicare, Social Security, and moving to another state.</p>
+
+        <div class="actions">
+          <a class="btn btn-primary" data-when="new" href="/app/?start=new">Start my plan</a>
+          <a class="btn btn-primary" data-when="returning" href="/app/">Open my saved plan</a>
+          <a class="btn" href="/app/?start=sample">Try with sample household</a>
+          <a class="btn btn-quiet" data-when="returning" href="/app/?start=new">Start a new plan</a>
+        </div>
+        <p class="hero-free" id="hero-free"><span>Free to use</span><span aria-hidden="true">·</span><span>Your plan stays in your browser.</span></p>
+        <p class="hint" data-when="new">The sample opens a made-up couple's dashboard, so you can see the results before entering any of your own numbers.</p>
+        <p class="hint" data-when="returning">Viewing the sample won't change your saved plan. Starting a new plan would replace it, and the planner will ask you to confirm first.</p>
+        <p class="disclaimer-short">Educational planning estimates only. Not tax, legal, or investment advice. <a href="#trust">Read the full note</a>.</p>
+      </div>
+
+      <figure class="preview">
+        <figcaption class="preview-cap">
+          <span class="preview-label">Sample plan for a made-up couple</span>
+          <span class="preview-sub"><span class="desktop-only">Three strategies and net worth. Estimates for this example only; your results will differ.</span><span class="mobile-only">Two of the three strategies — estimates only; your results will differ.</span></span>
+        </figcaption>
+        <div class="preview-frame">
+          <button
+            type="button"
+            id="preview-enlarge-btn"
+            class="preview-trigger"
+            aria-label="Enlarge sample PostFIRE dashboard preview"
+            aria-haspopup="dialog"
+          >
+            <picture>
+              <source media="(max-width: 760px) and (prefers-color-scheme: dark)" srcset="/preview-mobile-dark.webp" width="994" height="1027" />
+              <source media="(max-width: 760px)" srcset="/preview-mobile-light.webp" width="994" height="1027" />
+              <source media="(prefers-color-scheme: dark)" srcset="/preview-desktop-dark.webp" width="2392" height="1569" />
+              <img src="/preview-desktop-light.webp" width="2392" height="1569" alt="Sample PostFIRE dashboard for a made-up couple, comparing retirement strategies by taxes and the amount left to heirs." />
+            </picture>
+            <span class="preview-zoom-hint" aria-hidden="true">Enlarge</span>
+          </button>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ PRIVACY STRIP ============ -->
+  <aside class="privacy-strip" id="privacy-promise" aria-label="Privacy promise">
+    <div class="wrap privacy-strip-inner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <p><strong>Your plan stays in your browser.</strong> No account needed.</p>
+      <a href="#privacy">How your privacy works</a>
+    </div>
+  </aside>
+
+  <!-- ============ PRIVACY (full) ============ -->
+  <section class="section" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <div class="privacy-panel">
+        <div class="privacy-intro">
+          <p class="eyebrow">Your privacy</p>
+          <h2 id="privacy-title">How PostFIRE protects your numbers</h2>
+          <p class="lead" style="margin-top:10px">A good retirement plan needs real numbers. PostFIRE is built so those numbers stay on your device.</p>
+        </div>
+        <ul class="privacy-points">
+          <li>
+            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></div>
+            <div><h3>Stored only in your browser</h3><p>Your plan is saved in this browser, on this device, and encrypted with AES-256 before it is stored.</p></div>
+          </li>
+          <li>
+            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="m3 3 18 18"/></svg></div>
+            <div><h3>No account, and your plan isn't sent to us</h3><p>There's nothing to sign up for. The planner runs in your browser, and its security settings block it from sending your plan anywhere. As with any website, the hosting provider receives the normal request your browser makes to load the page.</p></div>
+          </li>
+          <li>
+            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg></div>
+            <div><h3>We never see your numbers</h3><p>No analytics, no tracking, and no advertising scripts on this page or in the planner.</p></div>
+          </li>
+          <li>
+            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div>
+            <div><h3>Back up or delete any time</h3><p>Download an encrypted backup file (<code>.fire-backup</code>) protected by a passphrase you choose, restore it on another device, or erase the plan saved in this browser. Keep your passphrase safe; PostFIRE cannot recover it.</p></div>
+          </li>
+          <li>
+            <div class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+            <div><h3>Optional passphrase lock</h3><p>Add a passphrase so your plan stays locked until you enter it.</p></div>
+          </li>
+        </ul>
+        <div class="privacy-foot">
+          <div class="honest">
+            <strong>Good to know:</strong> unless you turn on the optional passphrase lock, anyone who can use this browser on this device can open your plan. Browsers can also clear stored data, so keep an encrypted backup if your plan matters to you.
+          </div>
+          <div class="actions privacy-cta">
+            <a class="btn btn-primary" data-when="new" href="/app/?start=new">Start my plan</a>
+            <a class="btn btn-primary" data-when="returning" href="/app/">Open my saved plan</a>
+            <a class="btn" href="/app/?start=sample">Try with sample household</a>
+            <a class="quiet-link" href="/app/?restore=1">Have a backup? Restore it</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT IT HELPS WITH ============ -->
+  <section class="section alt" id="what" aria-labelledby="what-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">What PostFIRE helps with</p>
+        <h2 id="what-title">Decisions that affect one another</h2>
+        <p class="lead">Each choice affects the others. A Roth conversion usually raises this year's income, which can change your health insurance help that year or your Medicare premiums two years later. PostFIRE estimates these effects side by side, year by year.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <h3>Roth conversions</h3>
+          <div class="feature-desktop"><p>Moving money from a traditional IRA or 401(k) into a Roth account. You usually pay income tax this year on the part that hasn't been taxed before. Later Roth withdrawals can be tax-free if you meet the age and five-year rules. PostFIRE estimates and compares conversion amounts for each year.</p></div>
+          <div class="feature-mobile">
+            <p class="feature-brief">Move money into a Roth account.</p>
+            <details class="feature-more">
+              <summary><span>Details<span class="visually-hidden">: Roth conversions</span></span></summary>
+              <div class="feature-detail"><p>Moving money from a traditional IRA or 401(k) into a Roth account. You usually pay income tax this year on the part that hasn't been taxed before. Later Roth withdrawals can be tax-free if you meet the age and five-year rules. PostFIRE estimates and compares conversion amounts for each year.</p></div>
+            </details>
+          </div>
+        </article>
+        <article class="feature">
+          <h3>Tax brackets</h3>
+          <div class="feature-desktop"><p>Your tax bracket is the rate on your next dollar of income. Only income above a bracket's starting point is taxed at the higher rate. Converting in a lower bracket during a lower-income year can cost less than waiting, but not always.</p></div>
+          <div class="feature-mobile">
+            <p class="feature-brief">Compare taxes across different years.</p>
+            <details class="feature-more">
+              <summary><span>Details<span class="visually-hidden">: Tax brackets</span></span></summary>
+              <div class="feature-detail"><p>Your tax bracket is the rate on your next dollar of income. Only income above a bracket's starting point is taxed at the higher rate. Converting in a lower bracket during a lower-income year can cost less than waiting, but not always.</p></div>
+            </details>
+          </div>
+        </article>
+        <article class="feature">
+          <h3>Medicare premiums (IRMAA)</h3>
+          <div class="feature-desktop"><p>IRMAA (income-related monthly adjustment amount) is an extra charge on Medicare Part B and Part D premiums when your income from two years earlier was above certain levels. In 2026, it starts above $218,000 for married couples filing jointly. You can ask the planner to limit conversions to stay under those lines.</p></div>
+          <div class="feature-mobile">
+            <p class="feature-brief">See how income affects Medicare costs.</p>
+            <details class="feature-more">
+              <summary><span>Details<span class="visually-hidden">: Medicare premiums (IRMAA)</span></span></summary>
+              <div class="feature-detail"><p>IRMAA (income-related monthly adjustment amount) is an extra charge on Medicare Part B and Part D premiums when your income from two years earlier was above certain levels. In 2026, it starts above $218,000 for married couples filing jointly. You can ask the planner to limit conversions to stay under those lines.</p></div>
+            </details>
+          </div>
+        </article>
+        <article class="feature">
+          <h3>Required withdrawals (RMDs)</h3>
+          <div class="feature-desktop"><p>Required minimum distributions are yearly withdrawals the tax rules make you take from most pre-tax accounts (traditional IRA or 401(k) savings, taxed when you withdraw them), starting at 73, or at 75 if you were born in 1960 or later. Earlier Roth conversions can make later required withdrawals smaller.</p></div>
+          <div class="feature-mobile">
+            <p class="feature-brief">Plan for withdrawals required later in life.</p>
+            <details class="feature-more">
+              <summary><span>Details<span class="visually-hidden">: Required withdrawals (RMDs)</span></span></summary>
+              <div class="feature-detail"><p>Required minimum distributions are yearly withdrawals the tax rules make you take from most pre-tax accounts (traditional IRA or 401(k) savings, taxed when you withdraw them), starting at 73, or at 75 if you were born in 1960 or later. Earlier Roth conversions can make later required withdrawals smaller.</p></div>
+            </details>
+          </div>
+        </article>
+        <article class="feature">
+          <h3>Health coverage before Medicare</h3>
+          <div class="feature-desktop"><p>If you retire before 65, you may buy coverage through the ACA (Affordable Care Act) Marketplace. Help with premiums depends on income. Starting in 2026, this help generally ends completely when household income is above 400% of the federal poverty level. Add health coverage to your plan to include it.</p></div>
+          <div class="feature-mobile">
+            <p class="feature-brief">Include health coverage before age 65.</p>
+            <details class="feature-more">
+              <summary><span>Details<span class="visually-hidden">: Health coverage before Medicare</span></span></summary>
+              <div class="feature-detail"><p>If you retire before 65, you may buy coverage through the ACA (Affordable Care Act) Marketplace. Help with premiums depends on income. Starting in 2026, this help generally ends completely when household income is above 400% of the federal poverty level. Add health coverage to your plan to include it.</p></div>
+            </details>
+          </div>
+        </article>
+        <article class="feature">
+          <h3>Social Security timing</h3>
+          <div class="feature-desktop"><p>Change your claiming age to 62, 67, 70, or another age in between, and see how your estimated benefits fit with conversions and taxes. Claiming early reduces your monthly benefit; waiting increases it until 70.</p></div>
+          <div class="feature-mobile">
+            <p class="feature-brief">Try different ages for claiming benefits.</p>
+            <details class="feature-more">
+              <summary><span>Details<span class="visually-hidden">: Social Security timing</span></span></summary>
+              <div class="feature-detail"><p>Change your claiming age to 62, 67, 70, or another age in between, and see how your estimated benefits fit with conversions and taxes. Claiming early reduces your monthly benefit; waiting increases it until 70.</p></div>
+            </details>
+          </div>
+        </article>
+        <article class="feature">
+          <h3>Choosing a state to live in</h3>
+          <div class="feature-desktop"><p>Compare staying where you are with moving to another state. The planner models 14 states: AK, AZ, CA, CO, FL, ID, NH, NV, OR, SD, TN, TX, WA, and WY. Your current state must be one of them. The comparison covers state income tax, Washington capital gains tax, and Washington and Oregon estate tax, where they apply.</p></div>
+          <div class="feature-mobile">
+            <p class="feature-brief">Your current state must be one of 14. Estate tax is modeled only for WA and OR.</p>
+            <details class="feature-more">
+              <summary><span>Details<span class="visually-hidden">: Choosing a state to live in</span></span></summary>
+              <div class="feature-detail"><p>Compare staying where you are with moving to another state. The planner models 14 states: AK, AZ, CA, CO, FL, ID, NH, NV, OR, SD, TN, TX, WA, and WY. Your current state must be one of them. The comparison covers state income tax, Washington capital gains tax, and Washington and Oregon estate tax, where they apply.</p></div>
+            </details>
+          </div>
+        </article>
+        <article class="feature">
+          <h3>What your heirs inherit</h3>
+          <div class="feature-desktop"><p>Estimate what your family may keep after taxes. This includes a simplified version of the 10-year rule that applies to most inherited retirement accounts, with the planner using the tax rate you enter for your heirs.</p></div>
+          <div class="feature-mobile">
+            <p class="feature-brief">Estimate what family keeps after taxes.</p>
+            <details class="feature-more">
+              <summary><span>Details<span class="visually-hidden">: What your heirs inherit</span></span></summary>
+              <div class="feature-detail"><p>Estimate what your family may keep after taxes. This includes a simplified version of the 10-year rule that applies to most inherited retirement accounts, with the planner using the tax rate you enter for your heirs.</p></div>
+            </details>
+          </div>
+        </article>
+      </div>
+      <div class="goal-band">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6"/></svg>
+        <p>Compare strategies that focus on paying less tax over your lifetime, leaving more to the people you care about, or balancing the two.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="section" id="how-it-works" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Three short steps, then your plan</h2>
+        <p class="lead">Enter what you know now. Optional details can wait, and you can change anything later.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-num" aria-hidden="true">1</div>
+          <p class="step-label">Who is this plan for?</p>
+          <h3>Enter your household details</h3>
+          <p>Whether you're planning as a couple or on your own, your ages, when you plan to retire, and the state you live in now (choose from the 14 states supported).</p>
+        </li>
+        <li class="step">
+          <div class="step-num" aria-hidden="true">2</div>
+          <p class="step-label">Accounts &amp; Property</p>
+          <h3>Add your accounts and property</h3>
+          <p>Pre-tax retirement accounts, Roth accounts, savings and investments, and any home or other property you own.</p>
+        </li>
+        <li class="step">
+          <div class="step-num" aria-hidden="true">3</div>
+          <p class="step-label">Spending &amp; Income</p>
+          <h3>Set spending and income</h3>
+          <p>What you expect to spend each year, plus Social Security, pensions, and anything else you'd like to include.</p>
+        </li>
+      </ol>
+      <div class="result-row">
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></div>
+        <div>
+          <h3>Then see your plan</h3>
+          <p style="color:var(--text-secondary)">Compare strategies, adjust anything, and print or save a report to review with your tax professional or advisor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRUST ============ -->
+  <section class="section alt" id="trust" aria-labelledby="trust-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Good to know</p>
+        <h2 id="trust-title">Clear about what this is, and what it isn't</h2>
+      </div>
+      <div class="trust-grid">
+        <div class="trust-item trust-wide">
+          <h3>For education and planning</h3>
+          <p>PostFIRE is a general educational tool that applies the same model to the numbers you enter. Results are estimates based on your inputs and assumptions about inflation, investment returns, and current law, and actual results may differ. PostFIRE does not provide tax, legal, or investment advice and does not recommend buying or selling investments. Using PostFIRE does not create an advisory, fiduciary, or client relationship. It models U.S. federal rules and 14 states only, and it is not affiliated with the IRS (Internal Revenue Service), Social Security, Medicare, or the ACA Marketplace. Review important decisions, such as Roth conversions, which generally cannot be undone, with a qualified tax professional, such as a CPA or enrolled agent, or an estate attorney or financial planner.</p>
+        </div>
+        <div class="trust-item">
+          <h3>Tax years modeled</h3>
+          <p>Uses tax rules version <span data-tax="version">2027.01.0</span>, which includes published 2026 and 2027 federal tax, Medicare, and ACA figures, plus state rules for 14 states. Last checked <span data-tax="verified">December 28, 2026</span>. New plans start in the current calendar year. For years after the published figures, the planner adjusts most amounts for an assumed 2.5% annual inflation and assumes a steady 6% annual investment return.</p>
+        </div>
+        <div class="trust-item">
+          <h3>Enacted law only</h3>
+          <p>The planner follows enacted U.S. and state tax law only. It does not model proposed changes. It includes laws already enacted that start or end later, such as Washington's income tax beginning in 2028 and the end of the extra senior deduction after 2028. Years beyond the published figures use the projection assumptions described above. When PostFIRE updates its tax rules, saved plans show what changed.</p>
+        </div>
+        <div class="trust-item trust-wide">
+          <h3>Open about its sources and limits</h3>
+          <p>PostFIRE uses published figures from sources including the IRS (Internal Revenue Service), CMS (Centers for Medicare &amp; Medicaid Services), HHS (Health and Human Services), the Social Security Administration, state tax agencies, the Bureau of Labor Statistics, and Tax Foundation state tax tables. Each plan's dashboard and printed Plan Report list the sources used and what isn't modeled, such as itemized deductions, the limit on state and local tax deductions (SALT), the alternative minimum tax (AMT), and married-filing-separately returns.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq-title">Common questions</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Do I need an account?</summary>
+          <div class="answer"><p>No. There are no accounts, passwords to create, or email addresses to give. Your plan is saved in your own browser.</p></div>
+        </details>
+        <details>
+          <summary>Is PostFIRE free?</summary>
+          <div class="answer"><p>Yes. PostFIRE is free to use, and you don't need an account.</p></div>
+        </details>
+        <details>
+          <summary>Can I look around before entering my numbers?</summary>
+          <div class="answer"><p>Yes. Choose "Try with sample household" to open a made-up couple's dashboard, conversion schedule, and Plan Report. Viewing the sample won't change a plan you already have saved.</p></div>
+        </details>
+        <details>
+          <summary>Can I trust the math?</summary>
+          <div class="answer"><p>PostFIRE uses published tax figures from agencies including the IRS, CMS, HHS, the Social Security Administration, and state tax agencies, and each plan's dashboard and Plan Report list the sources and tax rules version used. It compares several conversion strategies year by year and shows why it estimates an amount.</p><p>It is still a planning estimate. It simplifies some parts of a tax return, and it can't predict future law or investment returns. Use it to understand your options, and confirm big decisions with a professional.</p></div>
+        </details>
+        <details>
+          <summary>What if I'm not married?</summary>
+          <div class="answer"><p>That's fine. In the first step, choose "Just me." The planner uses the single filing status and plans around one person's ages, accounts, and benefits. You can change the filing status if you file as head of household. Unmarried partners need a separate plan for each person.</p></div>
+        </details>
+        <details>
+          <summary>Which states does PostFIRE support?</summary>
+          <div class="answer"><p>PostFIRE models 14 states: Alaska, Arizona, California, Colorado, Florida, Idaho, Nevada, New Hampshire, Oregon, South Dakota, Tennessee, Texas, Washington, and Wyoming. Your current state needs to be one of these. You can compare staying with up to two other states at a time.</p></div>
+        </details>
+        <details>
+          <summary>What happens to my plan if I switch computers?</summary>
+          <div class="answer"><p>Your plan stays in the browser where you made it. It doesn't sync between devices. To move it, download an encrypted <code>.fire-backup</code> file from <strong>Vault &amp; Backup</strong> in the planner, then <a href="/app/?restore=1">restore it</a> in the browser on your other device.</p></div>
+        </details>
+        <details>
+          <summary>How do I delete my data?</summary>
+          <div class="answer"><p>Open <strong>Vault &amp; Backup</strong> in the planner and choose "Wipe All Local Data," then confirm. You can also clear this site's data in your browser settings. Nothing is left on a server, because your plan was never sent to one. Deleting the plan in this browser does not delete backup files you downloaded or reports you printed or shared.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section class="final-cta" aria-labelledby="final-title">
+    <div class="wrap">
+      <h2 id="final-title">Ready when you are.</h2>
+      <p class="lead" data-when="new">Start your own plan, or look around the sample household first.</p>
+      <p class="lead" data-when="returning">Open the plan saved in this browser, or look around the sample household. Viewing the sample won't change your saved plan.</p>
+      <div class="actions">
+        <a class="btn btn-primary" data-when="new" href="/app/?start=new">Start my plan</a>
+        <a class="btn btn-primary" data-when="returning" href="/app/">Open my saved plan</a>
+        <a class="btn" href="/app/?start=sample">Try with sample household</a>
+      </div>
+      <p class="disclaimer-short">Educational planning estimates only. Not tax, legal, or investment advice. <a href="#trust">Read the full note</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>PostFIRE · A private retirement tax planner</span>
+    <nav aria-label="Footer">
+      <a href="#how-it-works">How it works</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#trust">Good to know</a>
+      <a href="#faq">Questions</a>
+      <a href="/app/?restore=1">Restore a backup</a>
+      <a data-when="returning" href="/app/">Open my plan</a>
+    </nav>
+    <p class="footer-legal">General planning estimates for educational purposes only. Not tax, legal, or investment advice, and not a guarantee of results. Tax rules version <span data-tax="version">2027.01.0</span>.</p>
+  </div>
+</footer>
+
+<!--
+  Returning-user check.
+  Plans are stored encrypted in your browser's storage on this device, mainly in IndexedDB, with an encrypted recovery copy in localStorage (postfire-journal-v1). This check only uses IndexedDB:
+  database "firecrew-local-vault-v1" (name kept after the PostFIRE rename), object store "plans", record key "primary".
+  This script only checks whether that record EXISTS. It never reads or decrypts the plan, and never creates the database.
+  Production: ship as /landing.js because the CSP is script-src 'self'.
+-->
+
+<div id="preview-lightbox" class="lightbox-backdrop" hidden>
+  <div
+    id="preview-lightbox-panel"
+    class="lightbox-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preview-lightbox-title"
+  >
+    <div class="lightbox-header">
+      <h2 id="preview-lightbox-title" class="lightbox-title">
+        Sample PostFIRE dashboard — estimates for a made-up couple; your results will differ
+      </h2>
+      <button type="button" id="preview-lightbox-close" class="lightbox-close">
+        Close
+      </button>
+    </div>
+    <div class="lightbox-body">
+      <img
+        id="preview-lightbox-img"
+        src="/preview-desktop-light.webp"
+        width="2392"
+        height="1569"
+        alt="Enlarged sample PostFIRE dashboard for a made-up couple, comparing retirement strategies by taxes and the amount left to heirs."
+      />
+    </div>
+  </div>
+</div>
+<script src="/landing.js" defer></script>
+</body>
+</html>

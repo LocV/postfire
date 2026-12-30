@@ -1,0 +1,25 @@
+{
+  "name": "fire-crew",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@fire/web",
+    "build": "npm run build --workspace=@fire/engine && npm run build --workspace=@fire/web",
+    "test": "npm run check:paths && npm run test --workspace=@fire/engine && npm run test --workspace=@fire/web && npm run test:future-clock",
+    "typecheck": "npm run typecheck --workspace=@fire/engine && npm run typecheck --workspace=@fire/web",
+    "lint": "npm run typecheck",
+    "verify:privacy": "node scripts/verify-privacy.mjs",
+    "check:paths": "node scripts/check-case-collisions.mjs",
+    "test:future-clock": "node scripts/test-future-clock.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
