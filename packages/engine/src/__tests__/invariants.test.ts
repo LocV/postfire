@@ -182,6 +182,10 @@ describe("v0.5 Reference Engine Invariants (87+ ported assertions)", () => {
     expect(mIn.summary.stay_wa.pvTotalTax).toBe(mLegacy.summary.stay_wa.pvTotalTax);
     expect(mIn.runs.stay_wa.waTaxActive).toBe(true);
     // Internal runScenario override still proves WA 2028 9.9% tax has real impact at 5x
+    // Why not pvTotalTax: in true today's dollars (2.5% deflation, BUG-005), the WA 9.9% tax shrinks the estate,
+    // and the estate tax avoided at death (federal 40% top rate plus WA 20% top rate for deaths on or after
+    // 7/1/2026 per DOR Table W, $3M exclusion; about 52% combined because WA tax is deductible federally)
+    // can slightly outweigh the earlier income tax. So assert income tax, state tax and heirs directly.
     const pol = SEARCH_POLICIES.find((p) => p.id === "fill35")!;
     const rOn = runScenario(bigWa, "stay_wa", "inheritance", true, pol);
     const rOff = runScenario(bigWa, "stay_wa", "inheritance", false, pol);
