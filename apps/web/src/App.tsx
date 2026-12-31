@@ -33,6 +33,7 @@ import { RefineDrawer } from "./components/RefineDrawer";
 import { SampleBanner } from "./components/SampleBanner";
 import { ScenarioTable } from "./components/ScenarioTable";
 import { StrategyPicker } from "./components/StrategyPicker";
+import { resolveSsMode } from "./components/SocialSecurityBlock";
 import { TaxLawUpdateBanner } from "./components/TaxLawUpdateBanner";
 import { TopBar, type AppView } from "./components/TopBar";
 import { VaultModal } from "./components/VaultModal";
@@ -77,6 +78,8 @@ export const App: React.FC = () => {
   const [planDirty, setPlanDirty] = useState(false);
   const [sampleBannerDismissed, setSampleBannerDismissed] = useState(false);
   const [refineOpen, setRefineOpen] = useState(false);
+  const [refineFocusSection, setRefineFocusSection] = useState<"social-security" | null>(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [vaultOpen, setVaultOpen] = useState(false);
   const [vaultFocusRestore, setVaultFocusRestore] = useState(false);
   const [inspectedYear, setInspectedYear] = useState<ScheduleRow | null>(null);
@@ -939,47 +942,119 @@ export const App: React.FC = () => {
         />
       )}
 
-      {activeView === "dashboard" && model && (
-        <>
-          {stateHohDisclosures(plan).length > 0 && (
-            <div className="info-note" data-testid="results-state-hoh" style={{ marginBottom: 12 }}>
-              {stateHohDisclosures(plan).map((note) => <div key={note}>{note}</div>)}
-            </div>
-          )}
-          <StrategyPicker
-            active={plan.strategy}
-            previews={model.presetPreviews}
-            startYear={startYear}
-            onSelect={(id) => updatePlan({ strategy: id })}
-          />
-          <HeroKpis
-            plan={plan}
-            model={model}
-            onChooseRelocation={() => updatePlan({ scenario: "relocate" })}
-          />
-          <AlignedCharts
-            plan={plan}
-            run={model.activeRun}
-            topRelocationStates={model.topRelocationStates}
-            onChangePlan={updatePlan}
-            onSelectScenario={(id) => updatePlan({ scenario: id })}
-            onInspectYear={(row) => setInspectedYear(row)}
-            cliffStrip={
-              <CliffWarningStrip plan={plan} run={model.activeRun} acaCliff={model.acaCliff} onChange={updatePlan} />
-            }
-          />
-          <div className="secondary-grid">
+      {activeView === "dashboard" && model && (() => {
+        const isCouple = plan.household === "couple";
+        const ssMode = resolveSsMode(plan);
+        const showSsBanner =
+          !plan.isSample &&
+          (ssMode === "unknown" ||
+            (ssMode === "estimate" && (plan.ssBenefitA || 0) <= 0 && (!isCouple || (plan.ssBenefitB || 0) <= 0)));
+        const showSpendingBanner = !plan.isSample && plan.spendingSource === "default";
+        const showBanner = !bannerDismissed && (showSsBanner || showSpendingBanner);
+        const scrollToRelocPicker = () => {
+          const el = document.getElementById("scenario-comparison-picker");
+          el?.scrollIntoView({ behavior: "smooth", block: "start" });
+          const firstBtn = el?.querySelector<HTMLElement>("button, select, input");
+          firstBtn?.focus();
+        };
+
+        return (
+          <>
+            {showBanner && (
+              <div className="dashboard-flag-banner no-print" role="region" aria-label="Plan completeness notice" data-testid="dashboard-flag-banner">
+                <div className="dashboard-flag-rows">
+                  {showSsBanner && (
+                    <div className="dashboard-flag-row" data-testid="banner-ss-row">
+                      <span>
+                        <strong>Social Security</strong> isn&apos;t counted yet, so your later-year taxes and the value of Roth conversions may be understated.
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        data-testid="banner-add-ss-btn"
+                        onClick={() => {
+                          updatePlan({ ssEnabled: true, ssMode: "estimate" });
+                          setRefineFocusSection("social-security");
+                          setRefineOpen(true);
+                        }}
+                      >
+                        Add my estimate
+                      </button>
+                    </div>
+                  )}
+                  {showSpendingBanner && (
+                    <div className="dashboard-flag-row" data-testid="banner-spending-row">
+                      <span>
+                        <strong>Spending is an estimate. Change it to yours.</strong>
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        data-testid="banner-change-spending-btn"
+                        onClick={() => {
+                          setIntakeStep(3);
+                          setView("intake");
+                          setTimeout(() => document.getElementById("personal-spending-input")?.focus(), 80);
+                        }}
+                      >
+                        Change spending
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="btn-link dashboard-flag-dismiss"
+                  data-testid="banner-dismiss-btn"
+                  onClick={() => setBannerDismissed(true)}
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+            {stateHohDisclosures(plan).length > 0 && (
+              <div className="info-note" data-testid="results-state-hoh" style={{ marginBottom: 12 }}>
+                {stateHohDisclosures(plan).map((note) => <div key={note}>{note}</div>)}
+              </div>
+            )}
+            <HeroKpis
+              plan={plan}
+              model={model}
+              onOpenReport={() => navigate("report")}
+              onScrollToComparison={() => {
+                document.getElementById("scenario-comparison")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
+            <AlignedCharts
+              plan={plan}
+              run={model.activeRun}
+              baselineRun={model.runs.baseline}
+              onSelectScenario={(id) => updatePlan({ scenario: id })}
+              onChooseRelocation={scrollToRelocPicker}
+              onInspectYear={(row) => setInspectedYear(row)}
+              cliffStrip={
+                <CliffWarningStrip plan={plan} run={model.activeRun} acaCliff={model.acaCliff} onChange={updatePlan} />
+              }
+            />
+            <StrategyPicker
+              active={plan.strategy}
+              previews={model.presetPreviews}
+              baselineMetrics={model.runs.baseline.metrics}
+              startYear={startYear}
+              onSelect={(id) => updatePlan({ strategy: id })}
+            />
             <InheritanceWaterfall plan={plan} run={model.activeRun} />
             <ScenarioTable
               plan={plan}
               model={model}
               onSelectScenario={(id) => updatePlan({ scenario: id })}
-              onChooseRelocation={() => updatePlan({ scenario: "relocate" })}
+              onChangePlan={updatePlan}
+              onChooseRelocation={scrollToRelocPicker}
             />
-          </div>
-          <ComplianceFooter plan={plan} model={model} />
-        </>
-      )}
+            <ComplianceFooter plan={plan} model={model} />
+          </>
+        );
+      })()}
 
       {activeView === "report" && model && (
         <PlanReport
@@ -1005,6 +1080,8 @@ export const App: React.FC = () => {
         onChange={updatePlan}
         onClose={() => setRefineOpen(false)}
         usedEstimatedBenchmark={model?.acaCliff?.usedEstimatedBenchmark}
+        focusSection={refineFocusSection}
+        onClearFocusSection={() => setRefineFocusSection(null)}
       />
 
       <WhyAmountDrawer row={inspectedYear} onClose={() => setInspectedYear(null)} />

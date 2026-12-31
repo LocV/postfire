@@ -857,6 +857,7 @@ export interface YearTaxInput {
   isMFJPlus2: boolean;
   priorIrmaaPaid?: number;
   earlyPenalty?: number;
+  extraStateTax?: number;
   stateExemptPension?: number;
   caHsaAddback?: number;
   seTax?: number;
@@ -878,6 +879,7 @@ export interface YearTaxResult {
   irmaaCaused: number;
   priorIrmaaPaid: number;
   earlyPenalty: number;
+  extraStateTax: number;
   irmaaTierIdx: number;
   irmaaNextThr: number;
   totalTaxNoIrmaa: number;
@@ -907,6 +909,7 @@ export function calcTotalYearTax(params: YearTaxInput): YearTaxResult {
     isMFJPlus2,
     priorIrmaaPaid = 0,
     earlyPenalty = 0,
+    extraStateTax = 0,
     stateExemptPension = 0,
     caHsaAddback = 0,
     seTax = 0,
@@ -968,7 +971,7 @@ export function calcTotalYearTax(params: YearTaxInput): YearTaxResult {
     irmaaNextThr = ir.nextThreshold;
   }
 
-  const totalTaxNoIrmaa = fedOrd.tax + ltcgTax + niit + st.incTax + st.cgTax + earlyPenalty + seTax;
+  const totalTaxNoIrmaa = fedOrd.tax + ltcgTax + niit + st.incTax + st.cgTax + extraStateTax + earlyPenalty + seTax;
   const totalTaxWithIrmaa = totalTaxNoIrmaa + irmaaCaused + priorIrmaaPaid;
 
   return {
@@ -987,6 +990,7 @@ export function calcTotalYearTax(params: YearTaxInput): YearTaxResult {
     irmaaCaused,
     priorIrmaaPaid,
     earlyPenalty,
+    extraStateTax,
     irmaaTierIdx,
     irmaaNextThr,
     totalTaxNoIrmaa,

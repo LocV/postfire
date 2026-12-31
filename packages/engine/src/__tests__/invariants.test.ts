@@ -185,7 +185,9 @@ describe("v0.5 Reference Engine Invariants (87+ ported assertions)", () => {
     const pol = SEARCH_POLICIES.find((p) => p.id === "fill35")!;
     const rOn = runScenario(bigWa, "stay_wa", "inheritance", true, pol);
     const rOff = runScenario(bigWa, "stay_wa", "inheritance", false, pol);
-    expect(rOn.metrics.pvTotalTax).toBeGreaterThan(rOff.metrics.pvTotalTax);
+    expect(rOn.metrics.pvLifetimeIncIrmaa).toBeGreaterThan(rOff.metrics.pvLifetimeIncIrmaa);
+    expect(rOn.metrics.realStateTax).toBeGreaterThan(rOff.metrics.realStateTax);
+    expect(rOn.metrics.netHeirs).toBeLessThan(rOff.metrics.netHeirs);
   });
 
   it("Blocker C (C1/C2/C3): Cash-flow conservation ($0 gap) across all 13 scenarios x 3 scenarios x 3 presets", () => {

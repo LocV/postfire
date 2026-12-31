@@ -29,6 +29,9 @@ export const InheritanceWaterfall: React.FC<InheritanceWaterfallProps> = ({ plan
   return (
     <section className="card" aria-label="Inheritance waterfall">
       <h3 className="card-title">What your heirs receive ({basisLabel})</h3>
+      <p className="takeaway-line" style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 600 }}>
+        After estate tax and your heirs&apos; tax on inherited IRAs, your heirs keep {fmtCompact(m.netHeirs)}.
+      </p>
       <p className="card-sub">
         Traditional retirement accounts {fmtCompact(displayTinyAmount(m.endTrad))} + Roth accounts {fmtCompact(m.endRoth)} + taxable savings {fmtCompact(m.endTaxable)} + home and property {fmtCompact(m.endHomeEq)}. Inherited IRA income tax is an estimate over 10 years.
       </p>

@@ -7,11 +7,14 @@ import {
   type ScenarioId,
 } from "@fire/engine";
 import { fmtCompact, fmtSignedCompact } from "../utils/format";
+import { RelocationStatePicker } from "./RelocationStatePicker";
+import { StateComparisonTable } from "./StateComparisonTable";
 
 interface ScenarioTableProps {
   plan: PlanInput;
   model: ModelResult;
   onSelectScenario: (id: ScenarioId) => void;
+  onChangePlan: (patch: Partial<PlanInput>) => void;
   onChooseRelocation: () => void;
 }
 
@@ -19,11 +22,13 @@ export const ScenarioTable: React.FC<ScenarioTableProps> = ({
   plan,
   model,
   onSelectScenario,
+  onChangePlan,
   onChooseRelocation,
 }) => {
   const { baseline, stay_wa, relocate, relocateAlt } = model.summary;
   const dests = resolveDestStates(plan);
   const homeName = stateNameFromCode(plan.homeState) || "WA";
+  const basisLabel = plan.displayReal ? "today's dollars" : "future dollars";
 
   const rows: {
     id: ScenarioId;
@@ -44,21 +49,32 @@ export const ScenarioTable: React.FC<ScenarioTableProps> = ({
     });
   }
 
+  const relocDelta = dests.length >= 1 ? relocate.netHeirs - stay_wa.netHeirs : 0;
+  const takeaway =
+    dests.length >= 1
+      ? relocDelta >= 0
+        ? `Moving to ${stateNameFromCode(dests[0])} in ${plan.moveYear} could leave your heirs ${fmtCompact(relocDelta)} more than staying in ${homeName}.`
+        : `Moving to ${stateNameFromCode(dests[0])} in ${plan.moveYear} could leave your heirs ${fmtCompact(-relocDelta)} less than staying in ${homeName}.`
+      : `Choose a state below to compare moving with staying in ${homeName}.`;
+
   return (
-    <section className="card" aria-label="Scenario comparison">
-      <h2 className="card-title">3. Scenario Comparison</h2>
+    <section id="scenario-comparison" className="card" aria-label="Scenario comparison" data-testid="scenario-comparison">
+      <h2 className="card-title">Scenario comparison</h2>
+      <p className="takeaway-line" style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 600 }}>
+        {takeaway}
+      </p>
       <p className="card-sub">
-        All scenarios evaluated under <strong>{model.preset.name}</strong> ({plan.displayReal ? "today's $" : "future $"}).
+        Stay vs. relocate, under <strong>{model.preset.name}</strong>. Lifetime tax &amp; tax savings are in today&apos;s dollars; Net to heirs is in {basisLabel}.
       </p>
       <div className="table-wrap">
         <table className="data-table">
           <thead>
             <tr>
               <th>Scenario</th>
-              <th className="num">Total Conv.</th>
-              <th className="num">Lifetime tax (today's dollars)</th>
-              <th className="num">Tax Savings</th>
-              <th className="num">Net to Heirs</th>
+              <th className="num">Total conversions</th>
+              <th className="num">Lifetime tax (today&apos;s dollars)</th>
+              <th className="num">Tax savings (today&apos;s dollars)</th>
+              <th className="num">Net to heirs ({basisLabel})</th>
             </tr>
           </thead>
           <tbody>
@@ -127,6 +143,20 @@ export const ScenarioTable: React.FC<ScenarioTableProps> = ({
           </tbody>
         </table>
       </div>
+
+      <div id="scenario-comparison-picker" style={{ marginTop: 18 }} data-testid="dashboard-relocation-picker">
+        <h3 style={{ fontSize: 14, margin: "0 0 8px" }}>Compare moving to another state</h3>
+        <RelocationStatePicker
+          value={dests}
+          moveYear={plan.moveYear}
+          homeState={plan.homeState}
+          topStates={model.topRelocationStates}
+          variant="card"
+          onChange={(patch) => onChangePlan(patch)}
+        />
+      </div>
+
+      <StateComparisonTable plan={plan} model={model} mode="dashboard" />
     </section>
   );
 };

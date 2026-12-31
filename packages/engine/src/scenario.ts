@@ -157,7 +157,7 @@ export function defaultState(): PlanInput {
     waTaxMode: "in_force",
     strategy: "balanced",
     displayReal: true,
-    discountRate: 0.04,
+    discountRate: 0.025,
     seniorSunset2028: true,
     irmaaGuard: false,
     wa1mGuard: false,
@@ -203,6 +203,8 @@ export function sampleState(now?: Date): PlanInput {
     properties: [defaultPrimaryProperty(base)],
     destStates: ["NV"],
     isSample: true,
+    spendingSource: "user",
+    ssMode: "estimate",
   };
 }
 
@@ -223,6 +225,8 @@ export function newUserPlan(now?: Date): PlanInput {
     homeState: "",
     propertyRegime: "common_law",
     moveYear: resolvePlanStartYear(base) + 2,
+    spendingSource: "default",
+    ssMode: "estimate",
   };
 }
 
@@ -689,7 +693,7 @@ export function runScenario(
   const isCouple = st.household === "couple";
   const inf = 0.025;
   const ret = 0.06;
-  const disc = typeof st.discountRate === "number" ? st.discountRate : 0.04;
+  // BUG-005: Lifetime tax is deflated at the app's 2.5% inflation rate (true today's dollars).
   // v1.2 models enacted law unconditionally unless explicitly overridden by an internal test hook
   const waTaxActive = waTaxForceOverride !== undefined ? waTaxForceOverride : true;
 
@@ -802,6 +806,8 @@ export function runScenario(
   let pvLifetimeIncIrmaa = 0;
   let nomLifetimeIncIrmaa = 0;
   let pvIrmaa = 0;
+  let realStateTax = 0;
+  let realPreMoveStateTax = 0;
   let peakFedBracket = 0;
   let tradFallbackYears = 0;
   let rolledOverAtFirstDeath = false;
@@ -812,7 +818,6 @@ export function runScenario(
     // Published tax rules and default estimates are anchored to calendar year 2026.
     // idx remains the index for the user's own inputs, entered at the plan's start.
     const taxIdx = Math.pow(1 + inf, Math.max(0, year - 2026));
-    const pv = 1 / Math.pow(1 + disc, t);
     const realFac = 1 / Math.pow(1 + inf, t);
     const ageA = year - st.birthYearA;
     // A single new plan has no spouse data; keep the unused output finite.
@@ -909,7 +914,16 @@ export function runScenario(
     const waActiveThisYear = activeStateCode === "WA" && waTaxActive && year >= 2028;
 
     const milestones: string[] = [];
-    if (year === retireYearA) milestones.push("Retire");
+    if (isCouple) {
+      if (year === retireYearA && year === retireYearB) {
+        milestones.push("Retire (both)");
+      } else {
+        if (year === retireYearA) milestones.push("Retire (You)");
+        if (year === retireYearB) milestones.push("Retire (Spouse)");
+      }
+    } else if (year === retireYearA) {
+      milestones.push("Retire");
+    }
     if (aliveA && ageA === medAgeA) milestones.push(isCouple ? "Med A" : "Medicare");
     if (isCouple && aliveB && ageB === medAgeB) milestones.push("Med B");
     if (year === 2028 && activeStateCode === "WA") milestones.push("WA 9.9%");
@@ -1581,7 +1595,8 @@ export function runScenario(
       enrolledInPlus2,
       isMFJPlus2,
       priorIrmaaPaid,
-      earlyPenalty: earlyPenalty + propSaleExtraSitusTax,
+      earlyPenalty,
+      extraStateTax: propSaleExtraSitusTax,
       stateExemptPension,
       caHsaAddback,
       seTax: seTaxTotal,
@@ -2136,9 +2151,14 @@ export function runScenario(
       ? Math.max(0, Math.round(1000000 - taxFinal.agi))
       : 1000000;
 
-    pvLifetimeIncIrmaa += taxFinal.totalTaxWithIrmaa * pv;
+    pvLifetimeIncIrmaa += taxFinal.totalTaxWithIrmaa * realFac;
     nomLifetimeIncIrmaa += taxFinal.totalTaxWithIrmaa;
-    pvIrmaa += (taxFinal.irmaaCaused + taxFinal.priorIrmaaPaid) * pv;
+    pvIrmaa += (taxFinal.irmaaCaused + taxFinal.priorIrmaaPaid) * realFac;
+    const yearStateTaxReal = (taxFinal.stateIncTax + taxFinal.stateCgTax + propSaleExtraSitusTax) * realFac;
+    realStateTax += yearStateTaxReal;
+    if (scenarioId === "relocate" && year < st.moveYear) {
+      realPreMoveStateTax += yearStateTaxReal;
+    }
 
     schedule.push({
       year,
@@ -2179,6 +2199,7 @@ export function runScenario(
       withdrawnFromPortfolio: Math.round(withdrawnFromPortfolio),
       fromTradFallback: Math.round(res.fromTrad),
       earlyWithdrawalPenalty: Math.round(res.earlyPenalty),
+      ...(propSaleExtraSitusTax > 0 ? { propSaleExtraSitusTax: Math.round(propSaleExtraSitusTax) } : {}),
       iraWithheld: Math.round(res.iraWithheld),
       unfundedTax: Math.round(res.unfunded),
       cashflowGap: Math.round(cashflowGap),
@@ -2189,6 +2210,7 @@ export function runScenario(
       irmaaGuardCapThr: guardCapThr,
       irmaaCliffDeadzone,
       milestones,
+      netHealthPrem: Math.round(res.netHealthPrem),
       ...(res.acaRes
         ? {
             acaMagi: Math.round(res.acaMagi),
@@ -2225,7 +2247,6 @@ export function runScenario(
   }
 
   const endT = secondDeathYear - startYear + 1;
-  const endPv = 1 / Math.pow(1 + disc, endT);
   const endReal = 1 / Math.pow(1 + inf, endT);
   const endTaxIdx = Math.pow(1 + inf, secondDeathYear - 2026 + 1);
   const remInhTrad = inhTradAccounts.reduce((s, a) => s + a.balance, 0);
@@ -2367,7 +2388,7 @@ export function runScenario(
     0,
     grossEstateNom - fedEstateNom - stateEstateNom - heirTaxNom - heirsLiqCostNom
   );
-  const pvEstateAndHeir = (stateEstateNom + fedEstateNom + heirTaxNom) * endPv;
+  const pvEstateAndHeir = (stateEstateNom + fedEstateNom + heirTaxNom) * endReal;
   const pvTotalTax = pvLifetimeIncIrmaa + pvEstateAndHeir;
   const dispScale = st.displayReal ? endReal : 1;
 
@@ -2395,6 +2416,9 @@ export function runScenario(
       nomLifetimeIncIrmaa: Math.round(nomLifetimeIncIrmaa),
       pvIrmaa: Math.round(pvIrmaa),
       pvTotalTax: Math.round(pvTotalTax),
+      realTotalTax: Math.round(pvTotalTax),
+      realStateTax: Math.round(realStateTax),
+      realPreMoveStateTax: Math.round(realPreMoveStateTax),
       endTrad: Math.round(endTrad * dispScale),
       endRoth: Math.round(endRoth * dispScale),
       endTaxable: Math.round(endTaxable * dispScale),

@@ -242,6 +242,7 @@ export interface PlanInput {
   // Spending & Income ($)
   personalSpending: number;
   spendingPreset?: SpendingPresetId;
+  spendingSource?: "default" | "user";
   mortgage: number;
   mortgagePayoffYear: number;
   retireAgeA: number;
@@ -251,6 +252,7 @@ export interface PlanInput {
   otherIncome: number; // rentals, royalties, business
   pensionAnnual: number;
   ssEnabled: boolean;
+  ssMode?: "estimate" | "unknown" | "none";
   ssBenefitA: number;
   ssBenefitB: number;
   ssClaimAgeA: number;
@@ -402,6 +404,8 @@ export interface ScheduleRow {
   withdrawnFromPortfolio: number;
   fromTradFallback: number;
   earlyWithdrawalPenalty: number;
+  /** Out-of-state property-sale situs state tax (separate from early-withdrawal penalty; BUG-001). */
+  propSaleExtraSitusTax?: number;
   iraWithheld: number;
   unfundedTax: number;
   cashflowGap: number;
@@ -417,6 +421,8 @@ export interface ScheduleRow {
   acaPtc?: number;
   acaCliffLostCredit?: number;
   acaNetPremium?: number;
+  /** Pre-Medicare health insurance premium paid in this year (Marketplace net, COBRA, or employer/spouse). */
+  netHealthPrem: number;
   hsaBalance?: number;
   hsaWithdrawal?: number;
   qcdTotal?: number;
@@ -447,6 +453,12 @@ export interface ScenarioMetrics {
   nomLifetimeIncIrmaa: number;
   pvIrmaa: number;
   pvTotalTax: number;
+  /** Lifetime taxes & Medicare surcharges in true today's dollars (deflated at 2.5% inflation; BUG-005). */
+  realTotalTax: number;
+  /** Lifetime state income + capital gains + out-of-state property-sale tax in today's dollars (2.5% inflation). */
+  realStateTax: number;
+  /** Pre-move portion of realStateTax for years before plan.moveYear. */
+  realPreMoveStateTax: number;
   endTrad: number;
   endRoth: number;
   endTaxable: number;
@@ -569,6 +581,10 @@ export interface RankedRelocationState {
   name: string;
   netHeirs: number;
   pvTotalTax: number;
+  realStateTax: number;
+  realPreMoveStateTax: number;
+  stateEstate: number;
+  waSitusEstateTax: number;
   deltaVsStay: number;
   pvTaxSavingsVsStay: number;
   badges: string[];
@@ -656,6 +672,9 @@ export interface PlanReportModel {
       name: string;
       moveYear: number;
       pvTotalTax: number;
+      realStateTax: number;
+      realPreMoveStateTax: number;
+      stateEstate: number;
       netHeirs: number;
       deltaVsStay: number;
       waPropertyEstateTax: number;
@@ -663,6 +682,8 @@ export interface PlanReportModel {
     stayBaseline: {
       stateName: string;
       pvTotalTax: number;
+      realStateTax: number;
+      stateEstate: number;
       netHeirs: number;
       waPropertyEstateTax: number;
     };
@@ -672,6 +693,8 @@ export interface PlanReportModel {
     year: number;
     label: string;
     amount: number;
+    amountToday: number;
+    kind: "expense" | "inheritance";
     treatment: string;
   }[];
   checklist: {

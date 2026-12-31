@@ -1,44 +1,137 @@
 import type { NetWorthPoint } from "@fire/engine";
 
-export interface MilestoneLabel {
+export interface PlacedMilestone {
   i: number;
   x: number;
   text: string;
   row: number;
 }
 
-export function friendlyMilestone(m: string): string {
-  if (m === "Med A" || m === "SS A" || m === "RMD A") return m.slice(0, -2) + " (You)";
-  if (m === "Med B" || m === "SS B" || m === "RMD B") return m.slice(0, -2) + " (Spouse)";
-  return m;
+export function normalizeMilestoneLabel(raw: string, isCouple: boolean): string {
+  if (raw === "Retire (both)") return "Retire (both)";
+  if (raw === "Retire (You)") return isCouple ? "Retire (You)" : "Retire";
+  if (raw === "Retire (Spouse)") return "Retire (Spouse)";
+  if (raw === "Retire") return "Retire";
+  if (raw === "Med A") return isCouple ? "Medicare (You)" : "Medicare";
+  if (raw === "Med B") return "Medicare (Spouse)";
+  if (raw === "Medicare") return "Medicare";
+  if (raw === "SS A") return isCouple ? "SS (You)" : "SS";
+  if (raw === "SS B") return "SS (Spouse)";
+  if (raw === "SS") return "SS";
+  if (raw === "RMD A") return isCouple ? "RMD (You)" : "RMD";
+  if (raw === "RMD B") return "RMD (Spouse)";
+  if (raw === "RMD") return "RMD";
+  return raw;
 }
 
-// Estimate rendered width conservatively for the 12px semibold chart font.
-function estimateWidth(text: string): number {
-  let width = 0;
-  for (const ch of text) {
-    if ("il.,:;'!| ".includes(ch)) width += 3.8;
-    else if ("mwMW%".includes(ch)) width += 11;
-    else if (ch >= "A" && ch <= "Z") width += 8.8;
-    else width += 7.3;
-  }
-  return width;
+function milestonePriority(raw: string): number {
+  if (raw === "Retire (both)" || raw === "Retire (You)" || raw === "Retire") return 1;
+  if (raw === "Move") return 2;
+  if (raw === "SS A" || raw === "SS") return 3;
+  if (raw === "Med A" || raw === "Medicare") return 4;
+  if (raw === "RMD A" || raw === "RMD") return 5;
+  if (raw === "Retire (Spouse)") return 6;
+  if (raw === "SS B") return 7;
+  if (raw === "Med B") return 8;
+  if (raw === "RMD B") return 9;
+  if (raw === "1st death") return 10;
+  if (raw === "2nd death" || raw === "End") return 11;
+  return 12;
 }
 
-// Each milestone goes on the first row where it does not overlap another label.
-// Additional rows are created when needed, so labels never collide.
-export function layoutMilestones(nw: NetWorthPoint[], padL: number, stepX: number, barW: number): MilestoneLabel[] {
-  const rows: { left: number; right: number }[][] = [[], [], []];
-  const out: MilestoneLabel[] = [];
+/**
+ * Round 2 #5: Select at most 4 chart milestone callouts in priority order,
+ * combining same-year selected milestones, with <= 2 rows and >= 8px horizontal gap.
+ */
+export function selectChartMilestones(
+  nw: Pick<NetWorthPoint, "milestones">[],
+  isCouple: boolean,
+  padL: number,
+  stepX: number,
+  barW: number,
+  plotW: number,
+  maxCount = 4
+): PlacedMilestone[] {
+  const candidates: { i: number; raw: string; label: string; prio: number }[] = [];
   nw.forEach((p, i) => {
-    if (!p.milestones.length) return;
-    const center = padL + i * stepX + 1.5 + barW / 2;
+    for (const raw of p.milestones) {
+      if (!isCouple && (raw === "Retire (Spouse)" || raw === "SS B" || raw === "Med B" || raw === "RMD B")) {
+        continue;
+      }
+      candidates.push({
+        i,
+        raw,
+        label: normalizeMilestoneLabel(raw, isCouple),
+        prio: milestonePriority(raw),
+      });
+    }
+  });
+
+  candidates.sort((a, b) => a.prio - b.prio || a.i - b.i);
+
+  // Combine same-year milestones among top candidates or pick distinct years up to maxCount
+  const byYear = new Map<number, { labels: string[]; bestPrio: number }>();
+  const orderedYears: number[] = [];
+
+  for (const c of candidates) {
+    const existing = byYear.get(c.i);
+    if (existing) {
+      if (!existing.labels.includes(c.label) && existing.labels.length < 2) {
+        existing.labels.push(c.label);
+      }
+    } else {
+      byYear.set(c.i, { labels: [c.label], bestPrio: c.prio });
+      orderedYears.push(c.i);
+    }
+  }
+
+  const rows: { left: number; right: number }[][] = [[], []];
+  const out: PlacedMilestone[] = [];
+  const minX = padL;
+  const maxX = padL + plotW;
+
+  for (const i of orderedYears) {
+    if (out.length >= maxCount) break;
+    const entry = byYear.get(i)!;
+    const text = entry.labels.join(" + ");
+    const estW = Math.max(40, text.length * 6.8);
+    const rawX = padL + i * stepX + barW / 2;
+    const clampedX = Math.max(minX + estW / 2, Math.min(maxX - estW / 2, rawX));
+    const left = clampedX - estW / 2;
+    const right = clampedX + estW / 2;
+
+    let chosenRow = -1;
+    for (let r = 0; r < 2; r++) {
+      const overlaps = rows[r].some((o) => left < o.right + 8 && right + 8 > o.left);
+      if (!overlaps) {
+        chosenRow = r;
+        break;
+      }
+    }
+    if (chosenRow === -1) continue; // skip if can't fit in 2 rows without overlapping higher-priority label
+    rows[chosenRow].push({ left, right });
+    out.push({ i, x: rawX, text, row: chosenRow });
+  }
+
+  return out;
+}
+
+/** Legacy layout helper kept for backward compatibility with existing tests. */
+export function layoutMilestones(
+  nw: Pick<NetWorthPoint, "milestones">[],
+  padL: number,
+  stepX: number,
+  barW: number
+): PlacedMilestone[] {
+  const rows: { left: number; right: number }[][] = [];
+  const out: PlacedMilestone[] = [];
+  nw.forEach((p, i) => {
+    const x = padL + i * stepX + barW / 2;
     const usedRows = new Set<number>();
-    p.milestones.map(friendlyMilestone).forEach((text) => {
-      const half = estimateWidth(text) / 2;
-      const x = Math.max(half + 2, Math.min(1120 - half - 2, center));
-      const left = x - half;
-      const right = x + half;
+    p.milestones.forEach((text) => {
+      const w = Math.max(38, text.length * 6.4);
+      const left = x - w / 2;
+      const right = x + w / 2;
       let row = 0;
       while (
         row < rows.length &&

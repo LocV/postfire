@@ -46,7 +46,7 @@ export function validateHousehold(plan: PlanInput): HouseholdErrors {
   if (plan.household === "couple" && !retirement(plan.retireAgeB)) {
     errors.retireAgeB = plan.retireAgeB == null ? "Enter your spouse's retirement age." : "Enter an age from 18 to 100 as a whole number.";
   }
-  if (plan.ssEnabled) {
+  if (plan.ssEnabled && plan.ssMode !== "unknown" && plan.ssMode !== "none") {
     if (!numeric(plan.ssClaimAgeA)) errors.ssClaimAgeA = "Choose when you will claim Social Security.";
     if (plan.household === "couple" && !numeric(plan.ssClaimAgeB)) {
       errors.ssClaimAgeB = "Choose when your spouse will claim Social Security.";

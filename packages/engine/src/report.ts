@@ -126,6 +126,9 @@ export function buildPlanReport(params: {
       name: stateNameFromCode(destCodes[0]) || destCodes[0],
       moveYear: st.moveYear,
       pvTotalTax: relocate.metrics.pvTotalTax,
+      realStateTax: relocate.metrics.realStateTax,
+      realPreMoveStateTax: relocate.metrics.realPreMoveStateTax,
+      stateEstate: relocate.metrics.stateEstate,
       netHeirs: relocate.metrics.netHeirs,
       deltaVsStay: relocate.metrics.netHeirs - stayWa.metrics.netHeirs,
       waPropertyEstateTax: relocate.metrics.waSitusEstateTax ?? 0,
@@ -137,6 +140,9 @@ export function buildPlanReport(params: {
       name: stateNameFromCode(destCodes[1]) || destCodes[1],
       moveYear: st.moveYear,
       pvTotalTax: relocateAlt.metrics.pvTotalTax,
+      realStateTax: relocateAlt.metrics.realStateTax,
+      realPreMoveStateTax: relocateAlt.metrics.realPreMoveStateTax,
+      stateEstate: relocateAlt.metrics.stateEstate,
       netHeirs: relocateAlt.metrics.netHeirs,
       deltaVsStay: relocateAlt.metrics.netHeirs - stayWa.metrics.netHeirs,
       waPropertyEstateTax: relocateAlt.metrics.waSitusEstateTax ?? 0,
@@ -553,15 +559,23 @@ export function buildPlanReport(params: {
     }
   }
 
-  // v1.3 §7.2: One-time events table (expenses & inheritances)
-  const oneTimeEvents: { year: number; label: string; amount: number; treatment: string }[] = [];
+  // v1.3 §7.2 & Round 2 #9: One-time events table (expenses & inheritances) in today's dollars
+  const realFacForYear = (yr: number): number => {
+    const nw = activeRun.netWorth.find((p) => p.year === yr);
+    if (nw) return nw.realFac;
+    return 1 / Math.pow(1.025, yr - planStartYear);
+  };
+  const oneTimeEvents: { year: number; label: string; amount: number; amountToday: number; kind: "expense" | "inheritance"; treatment: string }[] = [];
   for (const e of st.oneTimeExpenses ?? []) {
     if (e.amount <= 0) continue;
     const label = e.label || "One-time expense";
+    const amountToday = Math.round(e.inflationAdjusted ? e.amount : e.amount * realFacForYear(e.year));
     oneTimeEvents.push({
       year: e.year,
       label,
       amount: e.amount,
+      amountToday,
+      kind: "expense",
       treatment: "Paid from your accounts that year",
     });
     const ageA = e.year - st.birthYearA;
@@ -595,7 +609,8 @@ export function buildPlanReport(params: {
       label = inh.label || "Expected inheritance (cash or brokerage)";
       treatment = "Added to savings (stepped-up basis); not taxed as income when received";
     }
-    oneTimeEvents.push({ year: inh.year, label, amount: inh.amount, treatment });
+    const amountToday = Math.round(inh.inflationAdjusted !== false ? inh.amount : inh.amount * realFacForYear(inh.year));
+    oneTimeEvents.push({ year: inh.year, label, amount: inh.amount, amountToday, kind: "inheritance", treatment });
     const ageA = inh.year - st.birthYearA;
     const ageB = inh.year - st.birthYearB;
     addAction(
@@ -642,6 +657,8 @@ export function buildPlanReport(params: {
       stayBaseline: {
         stateName: homeName,
         pvTotalTax: stayWa.metrics.pvTotalTax,
+        realStateTax: stayWa.metrics.realStateTax,
+        stateEstate: stayWa.metrics.stateEstate,
         netHeirs: stayWa.metrics.netHeirs,
         waPropertyEstateTax: stayWa.metrics.waSitusEstateTax ?? 0,
       },

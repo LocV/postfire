@@ -23,6 +23,9 @@ export const WhyAmountDrawer: React.FC<WhyAmountDrawerProps> = ({ row, onClose }
           <button type="button" className="btn btn-sm" onClick={onClose}>Close</button>
         </div>
 
+        <p className="takeaway-line" style={{ margin: "0 0 12px", fontSize: 13, fontWeight: 600 }}>
+          In {row.year}, the plan converts {fmtUsd(row.convTotal)}. The main limit is {row.limiter}.
+        </p>
         <div className="alert-ok" style={{ marginTop: 0, marginBottom: 14 }}>
           <strong>Binding constraint:</strong><br />
           {row.limiter}
@@ -60,6 +63,9 @@ export const WhyAmountDrawer: React.FC<WhyAmountDrawerProps> = ({ row, onClose }
             {row.fromTradFallback > 0 && (
               <tr><td>Traditional Spending Fallback</td><td>{fmtUsd(row.fromTradFallback)}</td></tr>
             )}
+            {row.propSaleExtraSitusTax && row.propSaleExtraSitusTax > 0 ? (
+              <tr><td>Out-of-state property-sale state tax</td><td>{fmtUsd(row.propSaleExtraSitusTax)}</td></tr>
+            ) : null}
             {row.earlyWithdrawalPenalty > 0 && (
               <tr><td>10% Early-Withdrawal Penalty</td><td>{fmtUsd(row.earlyWithdrawalPenalty)}</td></tr>
             )}

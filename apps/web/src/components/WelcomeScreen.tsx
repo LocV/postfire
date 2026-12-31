@@ -17,6 +17,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         Stored locally &amp; encrypted on this device — never uploaded
       </div>
       <h1>Plan Roth conversions and what your heirs keep</h1>
+      <p className="takeaway-line" style={{ maxWidth: 560, margin: "0 auto 10px", fontWeight: 600 }}>See how Roth conversions could change the taxes you and your heirs pay, and what your heirs keep.</p>
       <p className="card-sub" style={{ maxWidth: 560, margin: "0 auto 14px" }}>
         See the conversion amount for each year, Medicare income surcharges and tax cliffs, multi-property
         hold-vs-sell timing, and state relocation comparisons — calculated 100% in your browser.

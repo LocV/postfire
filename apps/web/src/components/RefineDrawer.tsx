@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { fmtUsd } from "../utils/format";
 import { AgeInput, NumberInput } from "./NumberInput";
 import {
   resolveDestStates,
@@ -29,6 +30,8 @@ interface RefineDrawerProps {
   onChange: (patch: Partial<PlanInput>) => void;
   onClose: () => void;
   usedEstimatedBenchmark?: boolean;
+  focusSection?: "social-security" | null;
+  onClearFocusSection?: () => void;
 }
 
 export const RefineDrawer: React.FC<RefineDrawerProps> = ({
@@ -38,7 +41,23 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
   onChange,
   onClose,
   usedEstimatedBenchmark = false,
+  focusSection = null,
+  onClearFocusSection,
 }) => {
+  const [basisCapNote, setBasisCapNote] = useState<string | null>(null);
+  const [negBalanceErr, setNegBalanceErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open || focusSection !== "social-security") return;
+    const timer = setTimeout(() => {
+      const sec = document.getElementById("refine-ss-section");
+      sec?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const amtInput = document.getElementById("refine-ss-amt-A") as HTMLInputElement | null;
+      amtInput?.focus();
+      onClearFocusSection?.();
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [open, focusSection, onClearFocusSection]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -61,7 +80,7 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
           <div>
             <h2 className="card-title">Refine Your Plan</h2>
             <p className="card-sub" style={{ marginBottom: 0 }}>
-              Advanced tax, property, relocation, and estate inputs. All changes recompute locally.
+              These settings change the result. Your plan updates as you change them.
             </p>
           </div>
           <button type="button" className="btn btn-sm" onClick={onClose}>
@@ -69,7 +88,155 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
           </button>
         </div>
 
-        <h3 style={{ fontSize: 13, margin: "12px 0 8px" }}>Guardrails &amp; Assumptions</h3>
+        <h3 style={{ fontSize: 13, margin: "12px 0 4px" }}>Account balances</h3>
+        <p className="field-hint" style={{ marginTop: 0, marginBottom: 10 }}>
+          Changes update your saved plan and recalculate right away.
+        </p>
+        {negBalanceErr && (
+          <div className="field-error" role="alert" style={{ marginBottom: 8 }}>{negBalanceErr}</div>
+        )}
+        <div className={isCouple ? "grid-2" : "form-grid-1"} data-testid="refine-account-balances">
+          <div className="field">
+            <label htmlFor="refine-pretax-a">Your Pre-Tax (401k / Traditional IRA)</label>
+            <CurrencyInput
+              id="refine-pretax-a"
+              value={plan.preTaxA}
+              ariaLabel="Your Pre-Tax (401k / Traditional IRA)"
+              step={50000}
+              allowEmpty={false}
+              testId="refine-pretax-a"
+              onChange={(v) => {
+                if (v != null && v < 0) { setNegBalanceErr("Enter $0 or more."); return; }
+                setNegBalanceErr(null);
+                onChange({ preTaxA: v ?? 0 });
+              }}
+            />
+          </div>
+          {isCouple && (
+            <div className="field">
+              <label htmlFor="refine-pretax-b">Your Spouse&apos;s Pre-Tax (401k / Traditional IRA)</label>
+              <CurrencyInput
+                id="refine-pretax-b"
+                value={plan.preTaxB}
+                ariaLabel="Your Spouse's Pre-Tax (401k / Traditional IRA)"
+                step={50000}
+                allowEmpty={false}
+                testId="refine-pretax-b"
+                onChange={(v) => {
+                  if (v != null && v < 0) { setNegBalanceErr("Enter $0 or more."); return; }
+                  setNegBalanceErr(null);
+                  onChange({ preTaxB: v ?? 0 });
+                }}
+              />
+            </div>
+          )}
+        </div>
+        {isCouple && (plan.preTaxA + plan.preTaxB) > 0 && (
+          <div className="field-hint" style={{ marginBottom: 10 }}>
+            Combined pre-tax balance: <strong>{fmtUsd(plan.preTaxA + plan.preTaxB)}</strong>
+          </div>
+        )}
+        <div className="grid-2" style={{ marginBottom: 8 }}>
+          <div className="field">
+            <label htmlFor="refine-roth-bal">Roth IRA / Roth 401(k)</label>
+            <CurrencyInput
+              id="refine-roth-bal"
+              value={plan.rothBal}
+              ariaLabel="Roth IRA / Roth 401(k)"
+              step={25000}
+              allowEmpty={false}
+              testId="refine-roth-bal"
+              onChange={(v) => {
+                if (v != null && v < 0) { setNegBalanceErr("Enter $0 or more."); return; }
+                setNegBalanceErr(null);
+                onChange({ rothBal: v ?? 0 });
+              }}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="refine-cash-bal">Cash / High-Yield / T-Bills</label>
+            <CurrencyInput
+              id="refine-cash-bal"
+              value={plan.cashBal}
+              ariaLabel="Cash / High-Yield / T-Bills"
+              step={25000}
+              allowEmpty={false}
+              testId="refine-cash-bal"
+              onChange={(v) => {
+                if (v != null && v < 0) { setNegBalanceErr("Enter $0 or more."); return; }
+                setNegBalanceErr(null);
+                onChange({ cashBal: v ?? 0 });
+              }}
+            />
+          </div>
+        </div>
+        <div className="field" style={{ marginBottom: 8 }}>
+          <label htmlFor="refine-brok-bal">Taxable Brokerage</label>
+          <CurrencyInput
+            id="refine-brok-bal"
+            value={plan.brokerageBal}
+            ariaLabel="Taxable Brokerage"
+            step={50000}
+            allowEmpty={false}
+            testId="refine-brok-bal"
+            onChange={(v) => {
+              if (v != null && v < 0) { setNegBalanceErr("Enter $0 or more."); return; }
+              setNegBalanceErr(null);
+              const nextBal = v ?? 0;
+              const patch: Partial<PlanInput> = { brokerageBal: nextBal };
+              if ((plan.brokerageBasisMode ?? "estimate") === "estimate") {
+                const ratio =
+                  plan.brokerageBasisPreset === "mostly_gains"
+                    ? 0.35
+                    : plan.brokerageBasisPreset === "recent_deposits"
+                    ? 0.85
+                    : 0.65;
+                patch.brokerageBasis = Math.round(nextBal * ratio);
+                setBasisCapNote(null);
+              } else if (plan.brokerageBasis > nextBal) {
+                patch.brokerageBasis = nextBal;
+                setBasisCapNote(`Cost basis can't be more than the balance, so we lowered it to ${fmtUsd(nextBal)}.`);
+              } else {
+                setBasisCapNote(null);
+              }
+              onChange(patch);
+            }}
+          />
+        </div>
+        {basisCapNote && (
+          <div className="field-hint" role="status" style={{ color: "var(--warn)", marginBottom: 6 }} data-testid="refine-basis-cap-note">
+            {basisCapNote}
+          </div>
+        )}
+        <CostBasisField
+          idPrefix="refine-brok"
+          balance={plan.brokerageBal}
+          mode={plan.brokerageBasisMode ?? "estimate"}
+          preset={plan.brokerageBasisPreset ?? "mixed"}
+          exactBasis={plan.brokerageBasis}
+          hideRefineHint
+          onChange={({ mode, preset, basis }) => {
+            setBasisCapNote(null);
+            onChange({
+              brokerageBasisMode: mode,
+              brokerageBasisPreset: preset,
+              brokerageBasis: basis,
+            });
+          }}
+        />
+        {Boolean(plan.hsa && (plan.hsa.balanceA > 0 || plan.hsa.balanceB > 0 || plan.hsa.annualContribA > 0 || plan.hsa.annualContribB > 0)) && (
+          <div className="field-hint" style={{ marginTop: 6 }}>
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => document.getElementById("refine-hsa-section")?.scrollIntoView({ behavior: "smooth" })}
+            >
+              HSA balances are in the HSA section below
+            </button>
+          </div>
+        )}
+
+        <h3 style={{ fontSize: 13, margin: "16px 0 8px" }}>Guardrails &amp; Assumptions</h3>
         <label className="check-row">
           <input
             type="checkbox"
@@ -175,22 +342,7 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
           )}
         </div>
 
-        <h3 style={{ fontSize: 13, margin: "16px 0 8px" }}>Taxable Brokerage Cost Basis</h3>
-        <CostBasisField
-          idPrefix="refine-brok"
-          balance={plan.brokerageBal}
-          mode={plan.brokerageBasisMode ?? "estimate"}
-          preset={plan.brokerageBasisPreset ?? "mixed"}
-          exactBasis={plan.brokerageBasis}
-          hideRefineHint
-          onChange={({ mode, preset, basis }) =>
-            onChange({
-              brokerageBasisMode: mode,
-              brokerageBasisPreset: preset,
-              brokerageBasis: basis,
-            })
-          }
-        />
+
 
         <h3 style={{ fontSize: 13, margin: "16px 0 8px" }}>Property &amp; Major Assets</h3>
         <PropertyList
@@ -258,19 +410,7 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
               <option value="common_law">Common Law (50% step-up)</option>
             </select>
           </div>
-          <div className="field">
-            <label htmlFor="refine-disc">Discount Rate (%)</label>
-            <input
-              id="refine-disc"
-              type="text"
-              inputMode="decimal"
-              value={Number((plan.discountRate * 100).toFixed(1))}
-              onChange={(e) => {
-                const n = parseFloat(e.target.value);
-                if (Number.isFinite(n)) onChange({ discountRate: Math.max(0, Math.min(0.1, n / 100)) });
-              }}
-            />
-          </div>
+
         </div>
         {isCouple && (
           <label className="check-row" style={{ marginTop: 8 }}>
@@ -318,7 +458,8 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
             )}
         </div>
         {(plan.intakeAdded?.hsa || (plan.hsa && (plan.hsa.balanceA > 0 || plan.hsa.balanceB > 0 || plan.hsa.annualContribA > 0 || plan.hsa.annualContribB > 0))) && (
-          <HsaCard
+          <div id="refine-hsa-section">
+        <HsaCard
             hsa={plan.hsa}
             household={plan.household}
             birthYearA={plan.birthYearA}
@@ -333,6 +474,7 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
               })
             }
           />
+        </div>
         )}
         {(plan.intakeAdded?.iraBasis || (plan.iraBasisA || 0) > 0 || (isCouple && (plan.iraBasisB || 0) > 0)) && (
           <IraBasisCard
@@ -371,7 +513,7 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
             />
           )}
 
-        <h3 style={{ fontSize: 13, margin: "16px 0 8px" }}>Retirement Income</h3>
+        <h3 id="refine-ss-section" style={{ fontSize: 13, margin: "16px 0 8px" }}>Retirement Income</h3>
         <SocialSecurityBlock plan={plan} context="refine" onChange={onChange} />
         <div style={{ marginTop: 10 }}>
           <PensionList

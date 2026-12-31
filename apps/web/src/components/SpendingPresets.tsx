@@ -12,17 +12,21 @@ interface SpendingPresetsProps {
   household: HouseholdType;
   amount: number;
   selectedPreset?: SpendingPresetId;
+  spendingSource?: "default" | "user";
   error?: string | null;
+  restoredNote?: string | null;
   migrationNote?: string | null;
   onDismissMigrationNote?: () => void;
-  onChange: (patch: { personalSpending: number; spendingPreset?: SpendingPresetId }) => void;
+  onChange: (patch: { personalSpending: number; spendingPreset?: SpendingPresetId; spendingSource?: "default" | "user" }) => void;
 }
 
 export const SpendingPresets: React.FC<SpendingPresetsProps> = ({
   household,
   amount,
   selectedPreset,
+  spendingSource,
   error,
+  restoredNote,
   migrationNote,
   onDismissMigrationNote,
   onChange,
@@ -33,16 +37,22 @@ export const SpendingPresets: React.FC<SpendingPresetsProps> = ({
 
   const handleSelectPreset = (id: SpendingPresetId, annual: number | null) => {
     if (annual !== null) {
-      onChange({ personalSpending: annual, spendingPreset: id });
+      onChange({ personalSpending: annual, spendingPreset: id, spendingSource: "user" });
     } else {
-      onChange({ personalSpending: amount, spendingPreset: "custom" });
+      onChange({ personalSpending: amount, spendingPreset: "custom", spendingSource: "user" });
     }
   };
 
   const handleManualAmount = (val: number | null) => {
     const num = val ?? 0;
-    const matched = num > 0 ? matchSpendingPreset(num, household) ?? "custom" : undefined;
-    onChange({ personalSpending: num, spendingPreset: matched });
+    // Unchanged blur on CurrencyInput must not mark an untouched default as user-confirmed
+    if (num === amount && spendingSource === "default") return;
+    if (num <= 0) {
+      onChange({ personalSpending: 0, spendingPreset: undefined, spendingSource: "default" });
+      return;
+    }
+    const matched = matchSpendingPreset(num, household) ?? "custom";
+    onChange({ personalSpending: num, spendingPreset: matched, spendingSource: "user" });
   };
 
   return (
@@ -91,23 +101,53 @@ export const SpendingPresets: React.FC<SpendingPresetsProps> = ({
         })}
       </div>
 
-      <div style={{ marginTop: 12, maxWidth: 280 }}>
-        <label htmlFor="personal-spending-input" style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-          Amount per year
-        </label>
-        <CurrencyInput
-          id="personal-spending-input"
-          value={amount > 0 ? amount : null}
-          ariaLabel="Target annual living expenses"
-          placeholder="0"
-          step={6000}
-          suffix="/yr"
-          allowEmpty={true}
-          invalid={Boolean(error)}
-          testId="personal-spending-input"
-          onChange={handleManualAmount}
-        />
+      <div style={{ marginTop: 12, display: "flex", alignItems: "flex-end", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ width: 240 }}>
+          <label htmlFor="personal-spending-input" style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
+            Amount per year
+          </label>
+          <CurrencyInput
+            id="personal-spending-input"
+            value={amount > 0 ? amount : null}
+            ariaLabel="Target annual living expenses"
+            placeholder="0"
+            step={6000}
+            suffix="/yr"
+            allowEmpty={true}
+            invalid={Boolean(error)}
+            testId="personal-spending-input"
+            onChange={handleManualAmount}
+          />
+        </div>
+        {spendingSource === "default" && amount > 0 && (
+          <button
+            type="button"
+            className="btn btn-sm"
+            data-testid="spending-use-amount-btn"
+            onClick={() =>
+              onChange({
+                personalSpending: amount,
+                spendingPreset: derivedPreset ?? "comfortable",
+                spendingSource: "user",
+              })
+            }
+          >
+            Use this amount
+          </button>
+        )}
       </div>
+
+      {spendingSource === "default" && (
+        <div className="field-hint" style={{ marginTop: 6 }} data-testid="spending-default-note">
+          We started you at a typical level. Change it if you like.
+        </div>
+      )}
+
+      {restoredNote && (
+        <div className="field-hint" style={{ marginTop: 4, color: "var(--accent)" }} role="status">
+          {restoredNote}
+        </div>
+      )}
 
       {error && (
         <div className="field-error" style={{ marginTop: 6 }} role="alert">

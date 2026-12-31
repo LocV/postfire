@@ -1,5 +1,5 @@
 import { usePlanYear } from "../utils/planYearContext";
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import {
   ALL_STATE_OPTIONS,
   normalizeStateCode,
@@ -30,19 +30,12 @@ export const RelocationStatePicker: React.FC<RelocationStatePickerProps> = ({
 }) => {
   const contextYear = usePlanYear();
   const planStartYear = explicitPlanYear ?? contextYear;
-  const [search, setSearch] = useState("");
   const homeCode = normalizeStateCode(homeState) || "WA";
   const top3 = topStates.slice(0, 3);
 
   const filteredCatalog = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return ALL_STATE_OPTIONS.filter((s) => s.code !== homeCode).filter(
-      (s) =>
-        !q ||
-        s.name.toLowerCase().includes(q) ||
-        s.code.toLowerCase().includes(q)
-    );
-  }, [search, homeCode]);
+    return ALL_STATE_OPTIONS.filter((s) => s.code !== homeCode);
+  }, [homeCode]);
 
   const toggleState = (code: string) => {
     if (value.includes(code)) {
@@ -135,16 +128,6 @@ export const RelocationStatePicker: React.FC<RelocationStatePickerProps> = ({
         <div className="field" style={{ flex: 1, minWidth: 200 }}>
           <label htmlFor={"reloc-select-" + variant}>All modeled states</label>
           <div style={{ display: "flex", gap: 6 }}>
-            {variant !== "drawer" && (
-              <input
-                type="text"
-                placeholder="Filter state…"
-                aria-label="Filter relocation states"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                style={{ width: 130 }}
-              />
-            )}
             <select
               id={"reloc-select-" + variant}
               aria-label="Choose a destination state"

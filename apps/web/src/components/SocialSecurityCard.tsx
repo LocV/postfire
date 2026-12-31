@@ -46,7 +46,7 @@ export const SocialSecurityCard: React.FC<SocialSecurityCardProps> = ({
       <div className="ss-card-title">{title}</div>
 
       <div className="field">
-        <label htmlFor={`${context}-ss-amt-${person}`}>Your own estimated benefit</label>
+        <label htmlFor={`${context}-ss-amt-${person}`}>{person === "A" ? "Your own estimated benefit" : "Your spouse's estimated benefit"}</label>
         <PeriodAmountInput
           id={`${context}-ss-amt-${person}`}
           annualValue={annualFraBenefit || null}
@@ -96,7 +96,7 @@ export const SocialSecurityCard: React.FC<SocialSecurityCardProps> = ({
 
       {annualAtClaim > 0 && (
         <div className="field-hint" style={{ marginTop: 8 }} aria-live="polite">
-          Your own estimated benefit starting at {claimAge}: about{" "}
+          {person === "A" ? "Your own estimated benefit" : "Your spouse's estimated benefit"} starting at {claimAge}: about{" "}
           <strong>{fmtUsd(monthlyAtClaim)}/mo</strong> ({fmtUsd(annualAtClaim)}/yr).
         </div>
       )}

@@ -9,6 +9,9 @@ import {
   type PropertyType,
 } from "@fire/engine";
 import { RelocationStatePicker } from "./RelocationStatePicker";
+import { PlanStatusChip } from "./PlanStatusChip";
+import { StateComparisonTable } from "./StateComparisonTable";
+import { resolveSsMode } from "./SocialSecurityBlock";
 import { fmtCompact, fmtSignedCompact, fmtUsd } from "../utils/format";
 
 interface PlanReportProps {
@@ -54,6 +57,66 @@ export const PlanReport: React.FC<PlanReportProps> = ({
   const startYear = resolvePlanStartYear(plan);
   const destCodes = resolveDestStates(plan);
   const doneSet = new Set(plan.checklistDone ?? []);
+
+  // Round 2 #10: Modeled health costs in today's dollars (2.5% inflation)
+  const sched = model.activeRun.schedule;
+  const nw = model.activeRun.netWorth;
+  const preMedicareToday = Math.round(
+    sched.reduce((sum, r, i) => sum + (r.netHealthPrem ?? 0) * (nw[i]?.realFac ?? 1), 0)
+  );
+  const irmaaToday = Math.round(
+    sched.reduce((sum, r, i) => sum + (r.irmaaCaused + r.priorIrmaaPaid) * (nw[i]?.realFac ?? 1), 0)
+  );
+  const totalHealthToday = preMedicareToday + irmaaToday;
+  const hasPreMedCfg = Boolean(
+    plan.preMedicareHealth?.enabled && plan.preMedicareHealth.coverageType !== "none"
+  );
+  const modeledHealthLine =
+    hasPreMedCfg && preMedicareToday === 0
+      ? `Modeled health costs: ${fmtUsd(totalHealthToday)} in today's dollars. Pre-Medicare health insurance premiums are $0 in this plan. Medicare income surcharges (IRMAA) are ${fmtUsd(irmaaToday)}. Standard Medicare premiums (Part B and Part D) aren't included.`
+      : hasPreMedCfg || preMedicareToday > 0
+      ? `Modeled health costs: ${fmtUsd(totalHealthToday)} in today's dollars. This includes ${fmtUsd(preMedicareToday)} for Marketplace, COBRA, or employer or spouse health insurance before Medicare, and ${fmtUsd(irmaaToday)} for Medicare income surcharges (IRMAA). Standard Medicare premiums (Part B and Part D) aren't included.`
+      : `Modeled health costs: ${fmtUsd(totalHealthToday)} in today's dollars. No premium was entered for health insurance before Medicare, so none is counted. Medicare income surcharges (IRMAA) are ${fmtUsd(irmaaToday)}. Standard Medicare premiums (Part B and Part D) aren't included.`;
+
+  const ssMode = resolveSsMode(plan);
+  const isCouple = plan.household === "couple";
+  const ssMissing =
+    !plan.isSample &&
+    (ssMode === "unknown" ||
+      (ssMode === "estimate" && (plan.ssBenefitA || 0) <= 0 && (!isCouple || (plan.ssBenefitB || 0) <= 0)));
+  const spendingUntouched = !plan.isSample && plan.spendingSource === "default";
+
+  // Round 2 #9: One-time events totals in today's dollars
+  const oteExpenses = (report.oneTimeEvents ?? []).filter((e) => e.kind === "expense");
+  const oteInherits = (report.oneTimeEvents ?? []).filter((e) => e.kind === "inheritance");
+  const oteExpTotal = oteExpenses.reduce((s, e) => s + (e.amountToday ?? e.amount), 0);
+  const oteInhTotal = oteInherits.reduce((s, e) => s + (e.amountToday ?? e.amount), 0);
+  const oteCount = (report.oneTimeEvents ?? []).length;
+  const oteTakeaway =
+    oteExpenses.length > 0 && oteInherits.length > 0
+      ? `${oteCount} one-time events are included: ${fmtUsd(oteExpTotal)} in expenses and ${fmtUsd(oteInhTotal)} in inheritances, in today's dollars.`
+      : oteExpenses.length > 0
+      ? `${oteCount} one-time ${oteCount === 1 ? "event is" : "events are"} included: ${fmtUsd(oteExpTotal)} in expenses, in today's dollars.`
+      : `${oteCount} one-time ${oteCount === 1 ? "event is" : "events are"} included: ${fmtUsd(oteInhTotal)} in inheritances, in today's dollars.`;
+
+  const homeName = relocation.stayBaseline.stateName;
+  const primaryDest = relocation.selected[0];
+  const relocTakeaway = primaryDest
+    ? primaryDest.deltaVsStay >= 0
+      ? `Moving to ${primaryDest.name} in ${primaryDest.moveYear} could leave your heirs ${fmtCompact(primaryDest.deltaVsStay)} more than staying in ${homeName}.`
+      : `Moving to ${primaryDest.name} in ${primaryDest.moveYear} could leave your heirs ${fmtCompact(-primaryDest.deltaVsStay)} less than staying in ${homeName}.`
+    : `Choose a state below to compare moving with staying in ${homeName}.`;
+
+  const firstProp = properties[0];
+  const propTakeaway = firstProp
+    ? (() => {
+        const sellBetter = firstProp.bestSellNetHeirsPV >= firstProp.holdNetHeirsPV;
+        const delta = Math.abs(firstProp.bestSellNetHeirsPV - firstProp.holdNetHeirsPV);
+        return sellBetter
+          ? `Selling ${firstProp.propertyName} in ${firstProp.optimalSaleYear ?? startYear} could leave your heirs ${fmtCompact(delta)} more than holding it.`
+          : `Holding ${firstProp.propertyName} could leave your heirs ${fmtCompact(delta)} more than selling it.`;
+      })()
+    : "No property is included in this plan.";
   const dollarLabel = plan.displayReal ? "Today's $" : "Future $";
   const householdLabel = plan.household === "couple" ? "You & your spouse" : "Individual";
 
@@ -99,6 +162,22 @@ export const PlanReport: React.FC<PlanReportProps> = ({
       {/* Section 1: Executive Summary & Roth Conversion Strategy */}
       <section className="report-section" data-testid="report-section-1">
         <h2>1. Executive Summary &amp; Roth Conversion Strategy</h2>
+        <div style={{ marginBottom: 10 }}>
+          <PlanStatusChip run={model.activeRun} />
+        </div>
+        {(ssMissing || spendingUntouched) && (
+          <div className="info-note" style={{ marginBottom: 10 }} data-testid="report-missing-notes">
+            {ssMissing && (
+              <div>
+                <span className="badge" style={{ marginRight: 6 }}>Estimate missing</span>
+                Social Security isn&apos;t counted yet, so your later-year taxes and the value of Roth conversions may be understated.
+              </div>
+            )}
+            {spendingUntouched && (
+              <div>Spending is an estimate (typical level). Change it to yours in Step 3.</div>
+            )}
+          </div>
+        )}
         <p className="report-takeaway">
           {summary.totalConversions > 0 && summary.conversionYears ? (
             <>
@@ -108,7 +187,7 @@ export const PlanReport: React.FC<PlanReportProps> = ({
               <strong>
                 {summary.conversionYears.start} and {summary.conversionYears.end}
               </strong>{" "}
-              {taxPhrase(summary.lifetimeTaxSavingsPv)} (present value) and{" "}
+              {taxPhrase(summary.lifetimeTaxSavingsPv)} (today's dollars) and{" "}
               {heirsPhrase(summary.heirsDeltaVsBase)} ({dollarLabel}).
             </>
           ) : (
@@ -120,7 +199,10 @@ export const PlanReport: React.FC<PlanReportProps> = ({
           )}
         </p>
 
-        <div className="table-wrap" style={{ margin: "12px 0" }}>
+        <p className="field-hint" style={{ margin: "8px 0 4px" }}>
+          Why this matters: money moved to Roth is taxed now, often at a lower rate, so less is left in Traditional accounts to be taxed later as required withdrawals or by your heirs.
+        </p>
+        <div className="table-wrap" style={{ margin: "8px 0 12px" }}>
           <table className="data-table">
             <thead>
               <tr>
@@ -166,20 +248,33 @@ export const PlanReport: React.FC<PlanReportProps> = ({
         </div>
 
 
-        {report.incomeAndHealthNotes && report.incomeAndHealthNotes.length > 0 && (
-          <div className="report-subsection" data-testid="report-income-health">
-            <h3>Your retirement income and health costs</h3>
-            <ul>
-              {report.incomeAndHealthNotes.map((line, i) => (
-                <li key={i}>{line}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <div className="report-subsection" data-testid="report-income-health">
+          <h3>
+            Your retirement income and health costs
+            {ssMissing && <span className="badge" style={{ marginLeft: 8 }}>Estimate missing</span>}
+          </h3>
+          <p className="field-hint" style={{ margin: "2px 0 6px" }}>
+            Why this matters: health premiums and Medicare income surcharges are paid from the same savings as spending, and conversions can change the surcharge.
+          </p>
+          <ul>
+            {(report.incomeAndHealthNotes ?? []).length > 0 ? (
+              report.incomeAndHealthNotes.map((line, i) => <li key={i}>{line}</li>)
+            ) : (
+              <li>Social Security {plan.ssEnabled ? "is included" : "isn't counted"} in this plan.</li>
+            )}
+            <li data-testid="report-modeled-health-costs">
+              <strong>{modeledHealthLine}</strong>
+            </li>
+          </ul>
+        </div>
 
         {report.oneTimeEvents && report.oneTimeEvents.length > 0 && (
           <div className="report-subsection" data-testid="report-one-time-events">
             <h3>One-time events</h3>
+            <p className="takeaway-line" style={{ margin: "2px 0 4px", fontSize: 13, fontWeight: 600 }}>{oteTakeaway}</p>
+            <p className="field-hint" style={{ margin: "0 0 6px" }}>
+              Why this matters: a large one-time cost or inheritance changes how much you need to withdraw, and so the tax in that year.
+            </p>
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
@@ -195,7 +290,7 @@ export const PlanReport: React.FC<PlanReportProps> = ({
                     <tr key={i}>
                       <td>{ev.year}</td>
                       <td>{ev.label}</td>
-                      <td className="num">{fmtUsd(ev.amount)}</td>
+                      <td className="num">{fmtUsd(ev.amountToday ?? ev.amount)}</td>
                       <td>{ev.treatment}</td>
                     </tr>
                   ))}
@@ -222,6 +317,12 @@ export const PlanReport: React.FC<PlanReportProps> = ({
         {conversionRationale.whyPaced.length > 0 && (
           <>
             <h3>Scheduled conversion years</h3>
+            <p className="takeaway-line" style={{ margin: "2px 0 4px", fontSize: 13, fontWeight: 600 }}>
+              The plan converts in {conversionRationale.whyPaced.length} years, {conversionRationale.whyPaced[0].year} to {conversionRationale.whyPaced[conversionRationale.whyPaced.length - 1].year}.
+            </p>
+            <p className="field-hint" style={{ margin: "0 0 6px" }}>
+              Why these amounts: each year the plan converts up to the limit set by your tax bracket, Medicare surcharge tier, and the cash available to pay the tax.
+            </p>
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
@@ -265,6 +366,10 @@ export const PlanReport: React.FC<PlanReportProps> = ({
       {/* Section 2: Real Estate & Property Sale-Timing Strategy */}
       <section className="report-section" data-testid="report-section-2">
         <h2>2. Real Estate &amp; Property Sale-Timing Strategy</h2>
+        <p className="takeaway-line" style={{ margin: "4px 0 4px", fontSize: 13, fontWeight: 600 }}>{propTakeaway}</p>
+        <p className="field-hint" style={{ margin: "0 0 10px" }}>
+          Why: the timing of a sale changes the taxable gain, the home-sale exclusion, and any mortgage payments.
+        </p>
         {properties.length === 0 ? (
           <p>
             You haven&apos;t added any property or major asset yet.{" "}
@@ -344,6 +449,10 @@ export const PlanReport: React.FC<PlanReportProps> = ({
       {/* Section 3: State Relocation Strategy */}
       <section className="report-section" data-testid="report-section-3">
         <h2>3. State Relocation Strategy</h2>
+        <p className="takeaway-line" style={{ margin: "4px 0 4px", fontSize: 13, fontWeight: 600 }}>{relocTakeaway}</p>
+        <p className="field-hint" style={{ margin: "0 0 8px" }}>
+          Why: state income tax applies to conversions and withdrawals, and state estate tax applies to what you leave.
+        </p>
         <ul>
           {relocation.whyMovingHelps.map((s, i) => (
             <li key={i}>{s}</li>
@@ -385,9 +494,11 @@ export const PlanReport: React.FC<PlanReportProps> = ({
           />
         </div>
 
-        {relocation.selected.length === 0 ? (
-          <p className="field-hint">No relocation state selected yet.</p>
-        ) : (
+        <p className="field-hint" style={{ margin: "6px 0 4px" }}>
+          Why: the same plan can leave different amounts to your heirs depending on the state you live in.
+        </p>
+        <StateComparisonTable plan={plan} model={model} mode="report" />
+        {relocation.selected.length > 0 && false && (
           <div className="table-wrap">
             <table className="data-table">
               <thead>
@@ -436,6 +547,14 @@ export const PlanReport: React.FC<PlanReportProps> = ({
       {/* Section 4: Year-by-Year Action Checklist */}
       <section className="report-section" data-testid="report-section-4">
         <h2>4. Year-by-Year Action Checklist</h2>
+        <p className="takeaway-line" style={{ margin: "4px 0 4px", fontSize: 13, fontWeight: 600 }}>
+          {summary.firstYearConversion > 0
+            ? `The first step is a ${fmtUsd(summary.firstYearConversion)} Roth conversion in ${startYear}.`
+            : `No Roth conversion is planned for ${startYear}.`}
+        </p>
+        <p className="field-hint" style={{ margin: "0 0 10px" }}>
+          Why: each step is tied to a year in the plan, such as a conversion, Medicare enrollment, or a Social Security start.
+        </p>
         <div className="checklist-list">
           {checklist.map((yr) => (
             <div key={yr.year} className="checklist-year">
@@ -477,6 +596,7 @@ export const PlanReport: React.FC<PlanReportProps> = ({
 
       <section className="report-section" data-testid="report-limitations" style={{ marginTop: 18 }}>
         <h2>What this plan doesn't model</h2>
+        <p className="takeaway-line" style={{ margin: "2px 0 6px", fontSize: 13, fontWeight: 600 }}>These results leave out a few things, listed below.</p>
         <p style={{ marginBottom: 8 }}>{MODELED_FEDERAL_NOTE}</p>
         <p>This plan doesn't model:</p>
         <ul>
@@ -487,6 +607,7 @@ export const PlanReport: React.FC<PlanReportProps> = ({
 
       <section className="report-section" data-testid="report-sources" style={{ marginTop: 18 }}>
         <h2>Data &amp; Tax Law Sources</h2>
+        <p className="takeaway-line" style={{ margin: "2px 0 6px", fontSize: 13, fontWeight: 600 }}>These are the tax rules and data the plan uses.</p>
         <p style={{ marginBottom: 8 }}>{formatPlanStartYearNote(startYear)}</p>
         <ul>
           {meta.sources.map((src, i) => (

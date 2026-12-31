@@ -17,6 +17,7 @@ import {
 } from "@fire/engine";
 import { CostBasisField } from "./CostBasisField";
 import { CurrencyInput } from "./CurrencyInput";
+import { InfoPopover } from "./InfoPopover";
 import { PropertyList } from "./PropertyList";
 import { SpendingPresets } from "./SpendingPresets";
 import { AddOnChip } from "./AddOnChip";
@@ -53,6 +54,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   usedEstimatedBenchmark = false,
 }) => {
   const [spendingError, setSpendingError] = useState<string | null>(null);
+  const [restoredSpendingNote, setRestoredSpendingNote] = useState<string | null>(null);
   const [showContribsAnyway, setShowContribsAnyway] = useState(false);
   const [householdAttempted, setHouseholdAttempted] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -201,18 +203,36 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
     0
   );
 
+  const typicalSpendingFor = (hh: PlanInput["household"]) => (hh === "single" ? 59000 : 84000);
+
+  // Pre-fill Step 3 with Comfortable spending if untouched/empty (BUG-002 / Round 1 #3)
+  React.useEffect(() => {
+    if (step === 3 && !plan.isSample && (!plan.personalSpending || plan.personalSpending <= 0) && plan.spendingSource !== "user") {
+      onChange({
+        personalSpending: typicalSpendingFor(plan.household),
+        spendingPreset: "comfortable",
+        spendingSource: "default",
+      });
+    }
+  }, [step]);
+
   const handleFinish = () => {
+    // Restore typical level if user cleared spending; never block on empty spending (BUG-002)
+    if (!plan.personalSpending || plan.personalSpending <= 0) {
+      onChange({
+        personalSpending: typicalSpendingFor(plan.household),
+        spendingPreset: "comfortable",
+        spendingSource: "default",
+      });
+      setRestoredSpendingNote("We put back a typical level.");
+    }
+    // Check all Step 3 & household errors at once so one problem never hides another
     if (hasHouseholdErrors) {
       showHouseholdErrors();
       return;
     }
     if (blockedByNumbers()) {
       if (invalidRetirement) requestStepChange(1);
-      return;
-    }
-    if (!plan.personalSpending || plan.personalSpending <= 0) {
-      setSpendingError("Choose a spending level or enter your yearly spending.");
-      document.getElementById("personal-spending-input")?.focus();
       return;
     }
     setSpendingError(null);
@@ -348,6 +368,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               </ul>
             </div>
           )}
+          <p className="takeaway-line" style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 600 }}>Start with who the plan is for and where you live.</p>
           <p className="field-hint" data-testid="required-note">Fields marked * are required.</p>
           <fieldset className="field household-question" style={{ marginBottom: 14, border: 0, padding: 0 }}>
             <legend id="household-legend">Who is this plan for? <span aria-hidden="true">*</span></legend>
@@ -362,7 +383,15 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   aria-required="true"
                   aria-invalid={(showError("household") && Boolean(householdErrors.household)) || undefined}
                   aria-describedby={showError("household") && householdErrors.household ? "household-type-error" : undefined}
-                  onChange={() => onChange({ household: "single", filingStatus: "Single" })}
+                  onChange={() => {
+                    const patch: Partial<PlanInput> = { household: "single", filingStatus: "Single" };
+                    if (!plan.isSample && (!plan.personalSpending || (plan.spendingSource === "default" && (plan.personalSpending === 84000 || plan.personalSpending === 59000)))) {
+                      patch.personalSpending = 59000;
+                      patch.spendingPreset = "comfortable";
+                      patch.spendingSource = "default";
+                    }
+                    onChange(patch);
+                  }}
                 />
                 Just me
               </label>
@@ -374,7 +403,15 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   value="couple"
                   checked={plan.household === "couple"}
                   aria-required="true"
-                  onChange={() => onChange({ household: "couple", filingStatus: "Married filing jointly" })}
+                  onChange={() => {
+                    const patch: Partial<PlanInput> = { household: "couple", filingStatus: "Married filing jointly" };
+                    if (!plan.isSample && (!plan.personalSpending || (plan.spendingSource === "default" && (plan.personalSpending === 84000 || plan.personalSpending === 59000)))) {
+                      patch.personalSpending = 84000;
+                      patch.spendingPreset = "comfortable";
+                      patch.spendingSource = "default";
+                    }
+                    onChange(patch);
+                  }}
                 />
                 Me and my spouse
               </label>
@@ -630,6 +667,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
 
       {step === 2 && (
         <div data-testid="intake-step-2">
+          <p className="takeaway-line" style={{ margin: "0 0 10px", fontSize: 13, fontWeight: 600 }}>Add your savings by account type, and any property.</p>
           <h2 className="section-subhead">Accounts</h2>
           <div className="grid-2">
             <div className="field">
@@ -888,11 +926,22 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
 
       {step === 3 && (
         <div data-testid="intake-step-3">
+          <p className="takeaway-line" style={{ margin: "0 0 10px", fontSize: 13, fontWeight: 600 }}>Add what you spend and the income you expect, including Social Security.</p>
+          {claimAttempted && hasHouseholdErrors && (
+            <div className="alert-warn" role="alert" style={{ marginBottom: 12 }} data-testid="step3-error-summary">
+              <strong>Please fix the following before continuing:</strong>
+              <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+                {Object.values(householdErrors).map((msg) => <li key={msg}>{msg}</li>)}
+              </ul>
+            </div>
+          )}
           <SpendingPresets
             household={plan.household}
             amount={plan.personalSpending}
             selectedPreset={plan.spendingPreset}
+            spendingSource={plan.spendingSource}
             error={spendingError}
+            restoredNote={restoredSpendingNote}
             migrationNote={plan.migratedSpendingNote}
             onDismissMigrationNote={() => onChange({ migratedSpendingNote: null })}
             onChange={(patch) => {
@@ -921,45 +970,76 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
             </div>
           )}
 
-          <div className="grid-3" style={{ marginTop: 16 }}>
-            <div className="field">
-              <label htmlFor="other-income">Other Yearly Income (Royalties / Business)</label>
+          {stillWorking && (
+            <div style={{ marginTop: 16 }} data-testid="wages-group">
+              <h3 className="section-subhead" style={{ fontSize: 13, marginBottom: 8 }}>Pay from work (stops when you retire)</h3>
+              <div className={isCouple ? "grid-2" : "form-grid-1"}>
+                <div className="field">
+                  <label htmlFor="wages-a">
+                    Your yearly pay from work{" "}
+                    <InfoPopover symbol="?" label="What counts as pay from work?">
+                      Salary or wages from a job. We count it each year until you reach the retirement age you entered in Step 1, then it stops. Not a pension.
+                    </InfoPopover>
+                  </label>
+                  <CurrencyInput
+                    id="wages-a"
+                    value={plan.preRetireWagesA}
+                    ariaLabel="Your yearly pay from work"
+                    step={10000}
+                    suffix="/yr"
+                    allowEmpty={false}
+                    onChange={(v) => onChange({ preRetireWagesA: v ?? 0 })}
+                  />
+                  {plan.retireAgeA <= curAgeA && (
+                    <div className="field-hint">Already retired? Leave this at $0.</div>
+                  )}
+                </div>
+                {isCouple && (
+                  <div className="field">
+                    <label htmlFor="wages-b">
+                      Your spouse&apos;s yearly pay from work{" "}
+                      <InfoPopover symbol="?" label="What counts as your spouse's pay from work?">
+                        Your spouse&apos;s salary or wages from a job. We count it until your spouse reaches their retirement age, then it stops. Not a pension.
+                      </InfoPopover>
+                    </label>
+                    <CurrencyInput
+                      id="wages-b"
+                      value={plan.preRetireWagesB}
+                      ariaLabel="Your spouse's yearly pay from work"
+                      step={10000}
+                      suffix="/yr"
+                      allowEmpty={false}
+                      onChange={(v) => onChange({ preRetireWagesB: v ?? 0 })}
+                    />
+                    {plan.retireAgeB <= curAgeB && (
+                      <div className="field-hint">Already retired? Leave this at $0.</div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div style={{ marginTop: 16 }} data-testid="other-income-group">
+            <h3 className="section-subhead" style={{ fontSize: 13, marginBottom: 8 }}>Income that continues (every year, for life)</h3>
+            <div className="field" style={{ maxWidth: 420 }}>
+              <label htmlFor="other-income">
+                Other yearly income, such as rent, royalties, or business{" "}
+                <InfoPopover symbol="?" label="What counts as other yearly income?">
+                  Income that keeps coming every year for life, even after you retire. Enter today&apos;s amount; we raise it each year with inflation (2.5% a year). Business income entered here is taxed as regular income, and we don&apos;t add self-employment tax. Don&apos;t include job pay, pensions, or Social Security here. For part-time work that ends in a set year, use &ldquo;Part-time or bridge income&rdquo; under &ldquo;Anything else we should know?&rdquo;.
+                </InfoPopover>
+              </label>
               <CurrencyInput
                 id="other-income"
                 value={plan.otherIncome}
-                ariaLabel="Other yearly income"
+                ariaLabel="Other yearly income, such as rent, royalties, or business"
                 step={5000}
                 suffix="/yr"
                 allowEmpty={false}
                 onChange={(v) => onChange({ otherIncome: v ?? 0 })}
               />
+              <div className="field-hint">Pensions and Social Security go in the section below.</div>
             </div>
-            <div className="field">
-              <label htmlFor="wages-a">Your Pre-Retirement Wages</label>
-              <CurrencyInput
-                id="wages-a"
-                value={plan.preRetireWagesA}
-                ariaLabel="Your pre-retirement wages"
-                step={10000}
-                suffix="/yr"
-                allowEmpty={false}
-                onChange={(v) => onChange({ preRetireWagesA: v ?? 0 })}
-              />
-            </div>
-            {isCouple && (
-              <div className="field">
-                <label htmlFor="wages-b">Your Spouse&apos;s Pre-Retirement Wages</label>
-                <CurrencyInput
-                  id="wages-b"
-                  value={plan.preRetireWagesB}
-                  ariaLabel="Your spouse's pre-retirement wages"
-                  step={10000}
-                  suffix="/yr"
-                  allowEmpty={false}
-                  onChange={(v) => onChange({ preRetireWagesB: v ?? 0 })}
-                />
-              </div>
-            )}
           </div>
 
 
@@ -999,7 +1079,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               <li>Investment growth (default): 6.0% a year, before inflation.</li>
               <li>Cash interest (default): 3.5% a year.</li>
               <li>Inflation (default): 2.5% a year.</li>
-              <li>Discount rate for future amounts (default): {(plan.discountRate * 100).toFixed(1)}% a year.</li>
+              <li>Today&apos;s dollars: future amounts and lifetime taxes are adjusted for 2.5% inflation a year.</li>
               <li>{plan.strategy === "balanced" ? "Strategy (default): " : "Strategy: "}{STRATEGIES.find((strategy) => strategy.id === plan.strategy)?.name}.</li>
               <li>
                 Tax rules: Federal income taxes under current law for 2026 and 2027; extra Medicare charges based on
