@@ -253,18 +253,16 @@ export const PlanReport: React.FC<PlanReportProps> = ({
             Your retirement income and health costs
             {ssMissing && <span className="badge" style={{ marginLeft: 8 }}>Estimate missing</span>}
           </h3>
-          <p className="field-hint" style={{ margin: "2px 0 6px" }}>
-            Why this matters: health premiums and Medicare income surcharges are paid from the same savings as spending, and conversions can change the surcharge.
-          </p>
           <ul>
             {(report.incomeAndHealthNotes ?? []).length > 0 ? (
-              report.incomeAndHealthNotes.map((line, i) => <li key={i}>{line}</li>)
+              <li key="ss">{report.incomeAndHealthNotes[0]}</li>
             ) : (
               <li>Social Security {plan.ssEnabled ? "is included" : "isn't counted"} in this plan.</li>
             )}
             <li data-testid="report-modeled-health-costs">
               <strong>{modeledHealthLine}</strong>
             </li>
+            {(report.incomeAndHealthNotes ?? []).slice(1).map((line, i) => <li key={i}>{line}</li>)}
           </ul>
         </div>
 
@@ -384,14 +382,6 @@ export const PlanReport: React.FC<PlanReportProps> = ({
         ) : (
           <div className="report-prop-grid">
             {properties.map((pt) => {
-              const recLabel =
-                pt.recommendation === "hold_for_heirs"
-                  ? "Hold for your heirs' step-up in basis"
-                  : pt.recommendation === "sell_in_year"
-                  ? `Consider selling in ${pt.optimalSaleYear}`
-                  : pt.recommendation === "user_planned_sale"
-                  ? `Planned sale in ${pt.optimalSaleYear}`
-                  : `Close call (Hold vs. sell in ${pt.optimalSaleYear ?? "retirement"})`;
               return (
                 <div key={pt.propertyId} className="property-card">
                   <div className="property-card-head">
@@ -404,9 +394,6 @@ export const PlanReport: React.FC<PlanReportProps> = ({
                       {pt.mortgageBalance > 0 ? ` · Mortgage ${fmtCompact(pt.mortgageBalance)}` : ""}
                     </span>
                   </div>
-                  <p className="report-takeaway" style={{ margin: "6px 0 10px" }}>
-                    Recommendation: {recLabel}
-                  </p>
                   <div className="grid-2" style={{ marginBottom: 10 }}>
                     <div className="metric-box">
                       <div className="metric-lbl">Whole-estate net to heirs if held (step-up in basis)</div>
@@ -489,14 +476,12 @@ export const PlanReport: React.FC<PlanReportProps> = ({
             moveYear={plan.moveYear}
             homeState={plan.homeState}
             topStates={relocation.topStates}
+            selectedRows={relocation.selected}
             variant="inline"
             onChange={(patch) => onChangePlan(patch)}
           />
         </div>
 
-        <p className="field-hint" style={{ margin: "6px 0 4px" }}>
-          Why: the same plan can leave different amounts to your heirs depending on the state you live in.
-        </p>
         <StateComparisonTable plan={plan} model={model} mode="report" />
         {relocation.selected.length > 0 && false && (
           <div className="table-wrap">

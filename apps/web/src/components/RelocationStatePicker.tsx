@@ -15,6 +15,8 @@ interface RelocationStatePickerProps {
   planStartYear?: number;
   homeState: string;
   topStates: RankedRelocationState[];
+  /** Re-optimized rows for selected states, so a selected card matches its State comparison row (BUG-010). */
+  selectedRows?: { code: string; deltaVsStay: number }[];
   variant: "card" | "inline" | "drawer";
   onChange: (patch: { destStates?: string[]; moveYear?: number }) => void;
 }
@@ -25,13 +27,17 @@ export const RelocationStatePicker: React.FC<RelocationStatePickerProps> = ({
   planStartYear: explicitPlanYear,
   homeState,
   topStates,
+  selectedRows,
   variant,
   onChange,
 }) => {
   const contextYear = usePlanYear();
   const planStartYear = explicitPlanYear ?? contextYear;
   const homeCode = normalizeStateCode(homeState) || "WA";
-  const top3 = topStates.slice(0, 3);
+  const top3 = topStates.slice(0, 3).map((st) => {
+    const sel = selectedRows?.find((s) => s.code === st.code);
+    return sel ? { ...st, deltaVsStay: sel.deltaVsStay } : st;
+  });
 
   const filteredCatalog = useMemo(() => {
     return ALL_STATE_OPTIONS.filter((s) => s.code !== homeCode);

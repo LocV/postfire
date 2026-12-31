@@ -1087,7 +1087,9 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                 taxes on estates, investment gains, and property sales, plus Washington's 9.9% income tax starting in 2028.
               </li>
               <li>
-                {!plan.ssEnabled
+                {!plan.ssEnabled && plan.ssMode === "unknown"
+                  ? "Social Security: not counted yet (counts as $0)."
+                  : !plan.ssEnabled
                   ? "Social Security: left out of this plan. Your amounts are saved."
                   : (plan.ssBenefitA || 0) > 0 || (isCouple && (plan.ssBenefitB || 0) > 0)
                   ? isCouple

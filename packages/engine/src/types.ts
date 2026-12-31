@@ -473,6 +473,8 @@ export interface ScenarioMetrics {
   peakFedBracket: number;
   tradFallbackYears: number;
   waSitusEstateTax?: number;
+  /** Oregon estate tax on Oregon-situs property (BUG-011). Same dollar basis as stateEstate. */
+  orSitusEstateTax?: number;
   endHsa?: number;
 }
 
@@ -585,6 +587,7 @@ export interface RankedRelocationState {
   realPreMoveStateTax: number;
   stateEstate: number;
   waSitusEstateTax: number;
+  orSitusEstateTax: number;
   deltaVsStay: number;
   pvTaxSavingsVsStay: number;
   badges: string[];
@@ -678,6 +681,7 @@ export interface PlanReportModel {
       netHeirs: number;
       deltaVsStay: number;
       waPropertyEstateTax: number;
+      orPropertyEstateTax?: number;
     }[];
     stayBaseline: {
       stateName: string;
@@ -686,6 +690,7 @@ export interface PlanReportModel {
       stateEstate: number;
       netHeirs: number;
       waPropertyEstateTax: number;
+      orPropertyEstateTax?: number;
     };
   };
   incomeAndHealthNotes: string[];

@@ -88,8 +88,8 @@ export const HeroKpis: React.FC<HeroKpisProps> = ({
       );
       supportingLine =
         taxSavings > 0
-          ? `That's compared with doing nothing (no Roth conversions). It could still cut lifetime taxes, including your heirs', by about ${fmtCompact(taxSavings)}.`
-          : `That's compared with doing nothing (no Roth conversions).`;
+          ? `That's compared with doing nothing. It could still cut lifetime taxes, including your heirs', by about ${fmtCompact(taxSavings)}.`
+          : `That's compared with doing nothing.`;
     } else {
       headlineNode = (
         <>
@@ -98,8 +98,8 @@ export const HeroKpis: React.FC<HeroKpisProps> = ({
       );
       supportingLine =
         taxSavings >= 1000
-          ? `That's compared with doing nothing (no Roth conversions). It could also cut lifetime taxes, including your heirs', by about ${fmtCompact(taxSavings)}.`
-          : `That's compared with doing nothing (no Roth conversions).`;
+          ? `That's compared with doing nothing. It could also cut lifetime taxes, including your heirs', by about ${fmtCompact(taxSavings)}.`
+          : `That's compared with doing nothing.`;
     }
   }
 

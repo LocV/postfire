@@ -24,6 +24,7 @@ import { PreMedicareCallout, retiresBeforeMedicare } from "./PreMedicareCallout"
 import { OptionalExtrasDrawer } from "./OptionalExtrasDrawer";
 
 interface RefineDrawerProps {
+  selectedRelocationRows?: { code: string; deltaVsStay: number }[];
   open: boolean;
   plan: PlanInput;
   topRelocationStates: RankedRelocationState[];
@@ -38,6 +39,7 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
   open,
   plan,
   topRelocationStates,
+  selectedRelocationRows,
   onChange,
   onClose,
   usedEstimatedBenchmark = false,
@@ -136,7 +138,7 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
             Combined pre-tax balance: <strong>{fmtUsd(plan.preTaxA + plan.preTaxB)}</strong>
           </div>
         )}
-        <div className="grid-2" style={{ marginBottom: 8 }}>
+        <div className="refine-balance-grid" style={{ marginBottom: 8 }}>
           <div className="field">
             <label htmlFor="refine-roth-bal">Roth IRA / Roth 401(k)</label>
             <CurrencyInput
@@ -150,6 +152,39 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
                 if (v != null && v < 0) { setNegBalanceErr("Enter $0 or more."); return; }
                 setNegBalanceErr(null);
                 onChange({ rothBal: v ?? 0 });
+              }}
+            />
+          </div>
+          <div className="field" style={{ marginBottom: 8 }}>
+            <label htmlFor="refine-brok-bal">Taxable Brokerage</label>
+            <CurrencyInput
+              id="refine-brok-bal"
+              value={plan.brokerageBal}
+              ariaLabel="Taxable Brokerage"
+              step={50000}
+              allowEmpty={false}
+              testId="refine-brok-bal"
+              onChange={(v) => {
+                if (v != null && v < 0) { setNegBalanceErr("Enter $0 or more."); return; }
+                setNegBalanceErr(null);
+                const nextBal = v ?? 0;
+                const patch: Partial<PlanInput> = { brokerageBal: nextBal };
+                if ((plan.brokerageBasisMode ?? "estimate") === "estimate") {
+                  const ratio =
+                    plan.brokerageBasisPreset === "mostly_gains"
+                      ? 0.35
+                      : plan.brokerageBasisPreset === "recent_deposits"
+                      ? 0.85
+                      : 0.65;
+                  patch.brokerageBasis = Math.round(nextBal * ratio);
+                  setBasisCapNote(null);
+                } else if (plan.brokerageBasis > nextBal) {
+                  patch.brokerageBasis = nextBal;
+                  setBasisCapNote(`Cost basis can't be more than the balance, so we lowered it to ${fmtUsd(nextBal)}.`);
+                } else {
+                  setBasisCapNote(null);
+                }
+                onChange(patch);
               }}
             />
           </div>
@@ -169,39 +204,6 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
               }}
             />
           </div>
-        </div>
-        <div className="field" style={{ marginBottom: 8 }}>
-          <label htmlFor="refine-brok-bal">Taxable Brokerage</label>
-          <CurrencyInput
-            id="refine-brok-bal"
-            value={plan.brokerageBal}
-            ariaLabel="Taxable Brokerage"
-            step={50000}
-            allowEmpty={false}
-            testId="refine-brok-bal"
-            onChange={(v) => {
-              if (v != null && v < 0) { setNegBalanceErr("Enter $0 or more."); return; }
-              setNegBalanceErr(null);
-              const nextBal = v ?? 0;
-              const patch: Partial<PlanInput> = { brokerageBal: nextBal };
-              if ((plan.brokerageBasisMode ?? "estimate") === "estimate") {
-                const ratio =
-                  plan.brokerageBasisPreset === "mostly_gains"
-                    ? 0.35
-                    : plan.brokerageBasisPreset === "recent_deposits"
-                    ? 0.85
-                    : 0.65;
-                patch.brokerageBasis = Math.round(nextBal * ratio);
-                setBasisCapNote(null);
-              } else if (plan.brokerageBasis > nextBal) {
-                patch.brokerageBasis = nextBal;
-                setBasisCapNote(`Cost basis can't be more than the balance, so we lowered it to ${fmtUsd(nextBal)}.`);
-              } else {
-                setBasisCapNote(null);
-              }
-              onChange(patch);
-            }}
-          />
         </div>
         {basisCapNote && (
           <div className="field-hint" role="status" style={{ color: "var(--warn)", marginBottom: 6 }} data-testid="refine-basis-cap-note">
@@ -362,6 +364,7 @@ export const RefineDrawer: React.FC<RefineDrawerProps> = ({
           moveYear={plan.moveYear}
           homeState={plan.homeState}
           topStates={topRelocationStates}
+          selectedRows={selectedRelocationRows}
           variant="drawer"
           onChange={(patch) => onChange(patch)}
         />

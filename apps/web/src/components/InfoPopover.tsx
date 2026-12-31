@@ -1,5 +1,19 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 
+/**
+ * Review fix (item 3): decide the next open state.
+ * - focus (keyboard or the focus that precedes a pointer click) opens.
+ * - the click that follows a pointer-initiated focus keeps it open.
+ * - any other activation (second click/tap, or Enter/Space) toggles.
+ */
+export function nextInfoPopoverOpen(
+  open: boolean,
+  event: "focus" | "pointer-open-click" | "activate"
+): boolean {
+  if (event === "focus" || event === "pointer-open-click") return true;
+  return !open;
+}
+
 interface InfoPopoverProps {
   label: string;
   children: React.ReactNode;
@@ -19,6 +33,9 @@ export const InfoPopover: React.FC<InfoPopoverProps> = ({
   const tipId = useId();
   const wrapRef = useRef<HTMLSpanElement | null>(null);
   const btnRef = useRef<HTMLButtonElement | null>(null);
+  // A pointer press focuses the button (which opens the tooltip) before its click
+  // arrives. Remember that, so the click that follows the opening focus doesn't close it.
+  const pointerFocusPending = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -51,12 +68,22 @@ export const InfoPopover: React.FC<InfoPopoverProps> = ({
         aria-expanded={open}
         aria-controls={open ? tipId : undefined}
         data-testid={testId}
+        onPointerDown={() => {
+          pointerFocusPending.current = document.activeElement !== btnRef.current;
+        }}
         onClick={(e) => {
           e.stopPropagation();
-          setOpen((v) => !v);
+          if (pointerFocusPending.current) {
+            // First click or tap: the focus already opened it; keep it open.
+            pointerFocusPending.current = false;
+            setOpen((v) => nextInfoPopoverOpen(v, "pointer-open-click"));
+            return;
+          }
+          setOpen((v) => nextInfoPopoverOpen(v, "activate"));
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => setOpen((v) => nextInfoPopoverOpen(v, "focus"))}
         onBlur={(e) => {
+          pointerFocusPending.current = false;
           if (wrapRef.current && !wrapRef.current.contains(e.relatedTarget as Node)) {
             setOpen(false);
           }

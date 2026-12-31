@@ -5,6 +5,8 @@ export interface PlacedMilestone {
   x: number;
   text: string;
   row: number;
+  /** Horizontal center used to draw the label (may be shifted to avoid overlap). Defaults to x. */
+  labelX?: number;
 }
 
 export function normalizeMilestoneLabel(raw: string, isCouple: boolean): string {
@@ -100,17 +102,37 @@ export function selectChartMilestones(
     const left = clampedX - estW / 2;
     const right = clampedX + estW / 2;
 
+    const gap = 8;
+    const fits = (row: { left: number; right: number }[], l: number, rr: number) =>
+      !row.some((o) => l < o.right + gap && rr + gap > o.left);
+
     let chosenRow = -1;
-    for (let r = 0; r < 2; r++) {
-      const overlaps = rows[r].some((o) => left < o.right + 8 && right + 8 > o.left);
-      if (!overlaps) {
+    let chosenLeft = left;
+    for (let r = 0; r < 2 && chosenRow === -1; r++) {
+      if (fits(rows[r], left, right)) {
         chosenRow = r;
-        break;
+        chosenLeft = left;
+      }
+    }
+    for (let r = 0; r < 2 && chosenRow === -1; r++) {
+      // Try nudging the label sideways (keeping its leader line on the year) before giving up on this row.
+      const candidatesX: number[] = [];
+      for (const o of rows[r]) {
+        candidatesX.push(o.right + gap, o.left - gap - estW);
+      }
+      candidatesX.sort((a, b) => Math.abs(a - left) - Math.abs(b - left));
+      for (const l of candidatesX) {
+        if (l < minX || l + estW > maxX) continue;
+        if (fits(rows[r], l, l + estW)) {
+          chosenRow = r;
+          chosenLeft = l;
+          break;
+        }
       }
     }
     if (chosenRow === -1) continue; // skip if can't fit in 2 rows without overlapping higher-priority label
-    rows[chosenRow].push({ left, right });
-    out.push({ i, x: rawX, text, row: chosenRow });
+    rows[chosenRow].push({ left: chosenLeft, right: chosenLeft + estW });
+    out.push({ i, x: rawX, text, row: chosenRow, labelX: chosenLeft + estW / 2 });
   }
 
   return out;

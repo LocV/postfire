@@ -151,6 +151,7 @@ export const ScenarioTable: React.FC<ScenarioTableProps> = ({
           moveYear={plan.moveYear}
           homeState={plan.homeState}
           topStates={model.topRelocationStates}
+          selectedRows={model.report.relocation.selected}
           variant="card"
           onChange={(patch) => onChangePlan(patch)}
         />

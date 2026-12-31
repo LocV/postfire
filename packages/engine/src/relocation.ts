@@ -129,6 +129,7 @@ export function rankRelocationStates(params: {
     realPreMoveStateTax: run.metrics.realPreMoveStateTax,
     stateEstate: run.metrics.stateEstate,
     waSitusEstateTax: run.metrics.waSitusEstateTax ?? 0,
+    orSitusEstateTax: run.metrics.orSitusEstateTax ?? 0,
     deltaVsStay: run.metrics.netHeirs - stayRun.metrics.netHeirs,
     pvTaxSavingsVsStay: stayRun.metrics.pvTotalTax - run.metrics.pvTotalTax,
     badges: buildBadges(entry, isCouple),

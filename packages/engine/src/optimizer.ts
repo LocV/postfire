@@ -21,7 +21,7 @@ export const STRATEGIES: StrategyMeta[] = [
     id: "tax_savings",
     name: "Maximize Tax Savings",
     recommended: false,
-    tagline: "Picks the conversion plan with the lowest present-value total tax bill.",
+    tagline: "Picks the conversion plan with the lowest lifetime tax in today's dollars.",
     goal: "Minimize lifetime + estate tax drag",
   },
   {

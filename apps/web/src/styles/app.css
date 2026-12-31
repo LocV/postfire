@@ -1452,3 +1452,91 @@ a.btn {
     --rmd-band-text: #92400e;
   }
 }
+
+/* Review fixes 2026-12-30 (McKenzie batch QA) */
+.cliff-alerts {
+  margin: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cliff-alert-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cliff-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cliff-toggle input {
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+.state-comparison-grid th,
+.state-comparison-grid td {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+.state-comparison-grid .cell-sub {
+  min-width: 150px;
+}
+.state-comparison-grid th:first-child,
+.state-comparison-grid td:first-child {
+  white-space: nowrap;
+}
+.refine-balance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.refine-balance-grid .field { margin-bottom: 0 !important; }
+
+@media (min-width: 861px) {
+  .chart-legend-bar {
+    flex-wrap: nowrap;
+  }
+  .dollar-basis-caption {
+    margin-left: auto;
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar-tabs .pill,
+  .topbar-tabs .tab-disabled-wrap .pill {
+    white-space: nowrap;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .tab-disabled-wrap {
+    display: block;
+  }
+  .tab-disabled-wrap .pill {
+    width: 100%;
+  }
+  .status-chip-row {
+    flex-wrap: nowrap;
+  }
+  .status-chip-label {
+    white-space: nowrap;
+  }
+  .status-chip {
+    min-width: 0;
+  }
+  .dollar-basis-caption {
+    white-space: normal;
+  }
+  .refine-balance-grid {
+    grid-template-columns: 1fr;
+  }
+}

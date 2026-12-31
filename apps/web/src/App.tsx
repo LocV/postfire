@@ -1012,6 +1012,7 @@ export const App: React.FC = () => {
                 </button>
               </div>
             )}
+            <CliffWarningStrip plan={plan} run={model.activeRun} acaCliff={model.acaCliff} onChange={updatePlan} />
             {stateHohDisclosures(plan).length > 0 && (
               <div className="info-note" data-testid="results-state-hoh" style={{ marginBottom: 12 }}>
                 {stateHohDisclosures(plan).map((note) => <div key={note}>{note}</div>)}
@@ -1032,9 +1033,6 @@ export const App: React.FC = () => {
               onSelectScenario={(id) => updatePlan({ scenario: id })}
               onChooseRelocation={scrollToRelocPicker}
               onInspectYear={(row) => setInspectedYear(row)}
-              cliffStrip={
-                <CliffWarningStrip plan={plan} run={model.activeRun} acaCliff={model.acaCliff} onChange={updatePlan} />
-              }
             />
             <StrategyPicker
               active={plan.strategy}
@@ -1077,6 +1075,7 @@ export const App: React.FC = () => {
         open={refineOpen}
         plan={plan}
         topRelocationStates={model?.topRelocationStates ?? []}
+        selectedRelocationRows={model?.report.relocation.selected}
         onChange={updatePlan}
         onClose={() => setRefineOpen(false)}
         usedEstimatedBenchmark={model?.acaCliff?.usedEstimatedBenchmark}
@@ -1084,7 +1083,19 @@ export const App: React.FC = () => {
         onClearFocusSection={() => setRefineFocusSection(null)}
       />
 
-      <WhyAmountDrawer row={inspectedYear} onClose={() => setInspectedYear(null)} />
+      <WhyAmountDrawer
+        row={inspectedYear}
+        onClose={() => {
+          const year = inspectedYear?.year;
+          setInspectedYear(null);
+          if (year != null) {
+            // Return keyboard users to the year bar they opened.
+            requestAnimationFrame(() => {
+              document.querySelector<SVGElement>(`[data-chart-year="${year}"]`)?.focus();
+            });
+          }
+        }}
+      />
 
       <VaultModal
         open={vaultOpen}

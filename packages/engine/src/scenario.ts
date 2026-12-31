@@ -2433,6 +2433,7 @@ export function runScenario(
       peakFedBracket,
       tradFallbackYears,
       waSitusEstateTax: Math.round(waSitusEstateTaxNom * dispScale),
+      orSitusEstateTax: Math.round(orSitusEstateTaxNom * dispScale),
       ...(endHsa > 0 ? { endHsa: Math.round(endHsa * dispScale) } : {}),
     },
     ...(preMedEnabled &&

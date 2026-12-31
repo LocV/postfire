@@ -132,6 +132,7 @@ export function buildPlanReport(params: {
       netHeirs: relocate.metrics.netHeirs,
       deltaVsStay: relocate.metrics.netHeirs - stayWa.metrics.netHeirs,
       waPropertyEstateTax: relocate.metrics.waSitusEstateTax ?? 0,
+      orPropertyEstateTax: relocate.metrics.orSitusEstateTax ?? 0,
     });
   }
   if (destCodes[1] && relocateAlt) {
@@ -146,6 +147,7 @@ export function buildPlanReport(params: {
       netHeirs: relocateAlt.metrics.netHeirs,
       deltaVsStay: relocateAlt.metrics.netHeirs - stayWa.metrics.netHeirs,
       waPropertyEstateTax: relocateAlt.metrics.waSitusEstateTax ?? 0,
+      orPropertyEstateTax: relocateAlt.metrics.orSitusEstateTax ?? 0,
     });
   }
 
@@ -333,7 +335,10 @@ export function buildPlanReport(params: {
   const activeStateCode = normalizeStateCode(activeRun.finalState) || normalizeStateCode(st.homeState) || "WA";
 
   // Social Security
-  if (!st.ssEnabled) {
+  if (!st.ssEnabled && st.ssMode === "unknown") {
+    // "I don't know yet": not a choice to leave Social Security out.
+    incomeAndHealthNotes.push("Social Security isn't counted in this plan.");
+  } else if (!st.ssEnabled) {
     incomeAndHealthNotes.push("Social Security is left out of this plan, as you chose. Your amounts are saved.");
   } else if ((st.ssBenefitA || 0) <= 0 && (!isCouple || (st.ssBenefitB || 0) <= 0)) {
     incomeAndHealthNotes.push(
@@ -354,6 +359,7 @@ export function buildPlanReport(params: {
     }
     ssLine +=
       ". Amounts at the claiming age come from the plan's calculation. These are each person's own estimated benefit; the surviving spouse keeps the higher benefit.";
+    incomeAndHealthNotes.push("Social Security is included in this plan.");
     incomeAndHealthNotes.push(ssLine);
   }
 
@@ -661,6 +667,7 @@ export function buildPlanReport(params: {
         stateEstate: stayWa.metrics.stateEstate,
         netHeirs: stayWa.metrics.netHeirs,
         waPropertyEstateTax: stayWa.metrics.waSitusEstateTax ?? 0,
+        orPropertyEstateTax: stayWa.metrics.orSitusEstateTax ?? 0,
       },
     },
     incomeAndHealthNotes,

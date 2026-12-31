@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   resolveDestStates,
   stateNameFromCode,
@@ -19,7 +19,6 @@ interface AlignedChartsProps {
   onSelectScenario: (id: ScenarioId) => void;
   onChooseRelocation: () => void;
   onInspectYear: (row: ScheduleRow) => void;
-  cliffStrip?: React.ReactNode;
 }
 
 export const AlignedCharts: React.FC<AlignedChartsProps> = ({
@@ -29,7 +28,6 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
   onSelectScenario,
   onChooseRelocation,
   onInspectYear,
-  cliffStrip,
 }) => {
   const dests = resolveDestStates(plan);
   const isCouple = plan.household === "couple";
@@ -42,15 +40,32 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
       : `Relocate → ${stateNameFromCode(dests[0])} / ${stateNameFromCode(dests[1])} (${plan.moveYear})`;
 
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
-  const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(null);
   const barRefs = useRef<(SVGGElement | null)[]>([]);
+  const topBarRefs = useRef<(SVGGElement | null)[]>([]);
+  const whyOriginRef = useRef<SVGGElement | null>(null);
+  // Review fix (item 2): draw the SVG in CSS pixels so label font sizes are real pixels at any width.
+  const chartWrapRef = useRef<HTMLDivElement | null>(null);
+  const [chartW, setChartW] = useState(1120);
+  useLayoutEffect(() => {
+    const el = chartWrapRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = () => {
+      const w = Math.round(el.clientWidth);
+      if (w > 0) setChartW(Math.max(260, w));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const nw = run.netWorth;
   const baseNw = baselineRun.netWorth;
   const sched = run.schedule;
   const n = sched.length;
-  const W = 1120;
-  const padL = 62;
+  const W = chartW;
+  const narrow = chartW < 600;
+  const padL = narrow ? 50 : 62;
   const padR = 16;
   const plotW = W - padL - padR;
   const stepX = n > 0 ? plotW / n : 20;
@@ -62,7 +77,7 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
 
   const milestoneLabels = useMemo(
     () => selectChartMilestones(nw, isCouple, padL, stepX, barW, plotW, 4),
-    [nw, isCouple, stepX, barW, plotW]
+    [nw, isCouple, stepX, barW, plotW, padL]
   );
   const MILESTONE_ROWS = Math.max(1, ...milestoneLabels.map((m) => m.row + 1));
   const MILESTONE_ROW_H = 18;
@@ -115,6 +130,9 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
       : "The plan makes no Roth conversions.";
 
   const labelStep = n > 30 ? 5 : n > 18 ? 3 : 2;
+  // Below 600px: age ticks every 10 years plus the first and last year.
+  const showTick = (i: number, age: number) =>
+    narrow ? i === 0 || i === n - 1 || age % 10 === 0 : i % labelStep === 0 || i === n - 1;
   const focusedRow = activeIdx !== null ? sched[activeIdx] : null;
   const focusedNw = activeIdx !== null ? nw[activeIdx] : null;
 
@@ -122,28 +140,24 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       setActiveIdx(idx);
-      setMousePos(null);
-      onInspectYear(sched[idx]);
+            whyOriginRef.current = barRefs.current[idx];
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
       const next = Math.min(n - 1, idx + 1);
       setActiveIdx(next);
-      setMousePos(null);
-      barRefs.current[next]?.focus();
+            barRefs.current[next]?.focus();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       const prev = Math.max(0, idx - 1);
       setActiveIdx(prev);
-      setMousePos(null);
-      barRefs.current[prev]?.focus();
+            barRefs.current[prev]?.focus();
     } else if (e.key === "Escape") {
       setActiveIdx(null);
-      setMousePos(null);
-    }
+          }
   };
 
   return (
-    <section className="card chart-stack" aria-label="Savings and Roth conversion charts" data-testid="aligned-charts">
+    <section className="card chart-stack" aria-label="Savings and Roth conversion charts" data-testid="aligned-charts" onMouseLeave={() => { setActiveIdx(null); }}>
       <div className="row" style={{ marginBottom: 8, gap: 10 }}>
         <div>
           <h2 className="card-title">Your savings over time</h2>
@@ -188,8 +202,6 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
           </button>
         </div>
       </div>
-
-      {cliffStrip}
 
       <div className="chart-legend-bar">
         <div className="chart-legend">
@@ -240,7 +252,7 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
         </div>
       </div>
 
-      <div className="chart-svg-wrap" onMouseLeave={() => { setActiveIdx(null); setMousePos(null); }}>
+      <div className="chart-svg-wrap" ref={chartWrapRef}>
         <svg
           className="chart-svg"
           viewBox={`0 0 ${W} ${topH}`}
@@ -274,7 +286,7 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
           {milestoneLabels.map((m) => {
             const labelY = 12 + m.row * MILESTONE_ROW_H;
             const estW = Math.max(40, m.text.length * 6.8);
-            const textX = Math.max(padL + estW / 2, Math.min(W - padR - estW / 2, m.x));
+            const textX = m.labelX ?? Math.max(padL + estW / 2, Math.min(W - padR - estW / 2, m.x));
             return (
               <g key={`${m.i}-${m.text}`} className="milestone-callout" data-testid="chart-milestone">
                 <line
@@ -314,22 +326,20 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
             const yTax = yRoth - hTax;
             const inRmd = firstRmdIdx >= 0 && i >= firstRmdIdx;
             const gapFill = inRmd ? "var(--rmd-band-fill)" : "var(--bg-card)";
-            const r = sched[i];
             const isSel = activeIdx === i;
 
             return (
               <g
                 key={p.year}
+                ref={(el) => { topBarRefs.current[i] = el; }}
                 className={"chart-bar-group" + (isSel ? " is-active" : "")}
                 style={{ cursor: "pointer" }}
-                onMouseMove={(e) => {
+                onMouseMove={() => {
                   setActiveIdx(i);
-                  setMousePos({ x: e.clientX, y: e.clientY });
                 }}
                 onClick={() => {
                   setActiveIdx(i);
-                  setMousePos(null);
-                  onInspectYear(r);
+                                    whyOriginRef.current = topBarRefs.current[i];
                 }}
               >
                 {isSel && (
@@ -377,7 +387,7 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
           )}
 
           {nw.map((p, i) => {
-            if (i % labelStep !== 0 && i !== n - 1) return null;
+            if (!showTick(i, sched[i].ageA)) return null;
             const x = padL + i * stepX + barW / 2;
             return (
               <g key={"tx-" + p.year}>
@@ -421,7 +431,7 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
           )}
         </div>
 
-        <div className="chart-svg-wrap" onMouseLeave={() => { setActiveIdx(null); setMousePos(null); }}>
+        <div className="chart-svg-wrap">
           <svg
             className="chart-svg"
             viewBox={`0 0 ${W} ${botH}`}
@@ -466,21 +476,19 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
                   ref={(el) => { barRefs.current[i] = el; }}
                   tabIndex={0}
                   role="button"
+                  data-chart-year={r.year}
                   aria-label={ariaLabel}
                   className={"chart-bar-group" + (isSel ? " is-active" : "")}
                   style={{ cursor: "pointer" }}
-                  onMouseMove={(e) => {
+                  onMouseMove={() => {
                     setActiveIdx(i);
-                    setMousePos({ x: e.clientX, y: e.clientY });
                   }}
                   onFocus={() => {
                     setActiveIdx(i);
-                    setMousePos(null);
-                  }}
+                                      }}
                   onClick={() => {
                     setActiveIdx(i);
-                    setMousePos(null);
-                    onInspectYear(r);
+                                        whyOriginRef.current = barRefs.current[i];
                   }}
                   onKeyDown={(e) => handleBarKeyDown(i, e)}
                 >
@@ -495,7 +503,7 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
             })}
 
             {sched.map((r, i) => {
-              if (i % labelStep !== 0 && i !== n - 1) return null;
+              if (!showTick(i, sched[i].ageA)) return null;
               const x = padL + i * stepX + barW / 2;
               return (
                 <g key={"bx-" + r.year}>
@@ -511,16 +519,32 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
           </svg>
         </div>
 
-        {focusedRow && focusedNw && !mousePos && (
-          <div className="chart-focus-readout" role="status" aria-live="polite" data-testid="chart-focus-readout">
-            <strong>{focusedRow.year} (Age {focusedRow.ageA}{isCouple ? ` / ${focusedRow.ageB}` : ""})</strong>
-            {" · "}Savings: <strong>{fmtCompact(scaleNw(focusedNw, focusedNw.traditional + focusedNw.roth + focusedNw.taxable + (focusedNw.hsa ?? 0)))}</strong>
-            {" · "}Conversion: <strong>{fmtUsd(focusedRow.convTotal)}</strong>
-            {focusedRow.rmd > 0 && <>{" · "}RMD: <strong>{fmtUsd(focusedRow.rmd)}</strong></>}
+        {focusedRow && focusedNw && (
+          <div className="chart-focus-readout chart-year-details" role="status" aria-live="polite" data-testid="chart-focus-readout">
+            <div style={{ fontWeight: 700, marginBottom: 4 }}>
+              {focusedRow.year} · Age {focusedRow.ageA}{isCouple ? ` / ${focusedRow.ageB}` : ""} ({focusedRow.activeState})
+            </div>
+            <div>Traditional: {fmtCompact(scaleNw(focusedNw, focusedNw.traditional))}</div>
+            <div>Roth: {fmtCompact(scaleNw(focusedNw, focusedNw.roth))}</div>
+            <div>Taxable: {fmtCompact(scaleNw(focusedNw, focusedNw.taxable + (focusedNw.hsa ?? 0)))}</div>
+            <div style={{ marginTop: 4, borderTop: "1px solid var(--border)", paddingTop: 4 }}>
+              Conversion: <strong>{fmtUsd(focusedRow.convTotal)}</strong>
+            </div>
+            {focusedRow.rmd > 0 && <div>RMD: <strong>{fmtUsd(focusedRow.rmd)}</strong></div>}
             {focusedNw.milestones.length > 0 && (
-              <>{" · "}Milestones: {focusedNw.milestones.map((m) => normalizeMilestoneLabel(m, isCouple)).join(", ")}</>
+              <div style={{ marginTop: 4, color: "var(--accent)" }} data-testid="chart-year-milestones">
+                Milestones: {focusedNw.milestones.map((m) => normalizeMilestoneLabel(m, isCouple)).join(" · ")}
+              </div>
             )}
-            <button type="button" className="btn-link" style={{ marginLeft: 8 }} onClick={() => onInspectYear(focusedRow)}>
+            <button
+              type="button"
+              className="btn-link"
+              data-testid="chart-why-amount"
+              onClick={() => {
+                if (!whyOriginRef.current) whyOriginRef.current = barRefs.current[activeIdx ?? 0];
+                onInspectYear(focusedRow);
+              }}
+            >
               Why this amount?
             </button>
           </div>
@@ -564,34 +588,6 @@ export const AlignedCharts: React.FC<AlignedChartsProps> = ({
         </details>
       </div>
 
-      {focusedRow && focusedNw && mousePos && (
-        <div
-          className="chart-tooltip"
-          style={{
-            position: "fixed",
-            left: Math.min(window.innerWidth - 260, mousePos.x + 14),
-            top: Math.max(12, mousePos.y - 12),
-            pointerEvents: "none",
-            zIndex: 50,
-          }}
-        >
-          <div style={{ fontWeight: 700, marginBottom: 4 }}>
-            {focusedRow.year} · Age {focusedRow.ageA}{isCouple ? ` / ${focusedRow.ageB}` : ""} ({focusedRow.activeState})
-          </div>
-          <div>Traditional: {fmtCompact(scaleNw(focusedNw, focusedNw.traditional))}</div>
-          <div>Roth: {fmtCompact(scaleNw(focusedNw, focusedNw.roth))}</div>
-          <div>Taxable: {fmtCompact(scaleNw(focusedNw, focusedNw.taxable + (focusedNw.hsa ?? 0)))}</div>
-          <div style={{ marginTop: 4, borderTop: "1px solid var(--border)", paddingTop: 4 }}>
-            Conversion: <strong>{fmtUsd(focusedRow.convTotal)}</strong>
-          </div>
-          {focusedRow.rmd > 0 && <div>RMD: <strong>{fmtUsd(focusedRow.rmd)}</strong></div>}
-          {focusedNw.milestones.length > 0 && (
-            <div style={{ marginTop: 4, color: "var(--accent)", fontSize: 11 }}>
-              {focusedNw.milestones.map((m) => normalizeMilestoneLabel(m, isCouple)).join(" · ")}
-            </div>
-          )}
-        </div>
-      )}
     </section>
   );
 };

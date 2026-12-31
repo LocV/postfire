@@ -36,7 +36,7 @@ export const StateComparisonTable: React.FC<StateComparisonTableProps> = ({
   const ranked = model.topRelocationStates;
 
   // In report mode show all 14 modeled states (Stay + all 13 others).
-  // In dashboard mode show Stay + selected + top 3 + remaining distinct tax states (up to 9 rows cleanly like mockup).
+  // In dashboard mode show Stay + selected + top 3 (McKenzie item 8).
   const shownRanked =
     mode === "report"
       ? ranked
@@ -54,13 +54,15 @@ export const StateComparisonTable: React.FC<StateComparisonTableProps> = ({
             if (m) add(m);
           }
           for (const r of ranked.slice(0, 3)) add(r);
-          // Also include modeled taxing states (AZ, CO, ID, CA, OR) for comparison context
-          for (const r of ranked) {
-            const cat = STATE_CATALOG.find((s) => s.code === r.code);
-            if (cat && cat.incomeTax !== "none") add(r);
-          }
           return pick;
         })();
+
+  // Selected states show their fully re-optimized result; others show the faster estimate.
+  const selectedRows = model.report.relocation.selected;
+  const displayedDelta = (r: (typeof ranked)[number]) => {
+    const sel = selectedRows.find((s) => s.code === r.code);
+    return sel ? sel.deltaVsStay : r.deltaVsStay;
+  };
 
   const renderIncomeCell = (
     code: string,
@@ -108,19 +110,33 @@ export const StateComparisonTable: React.FC<StateComparisonTableProps> = ({
     return <strong>{fmtUsd(realStateTax)}</strong>;
   };
 
-  const renderEstateCell = (code: string, name: string, stateEstate: number, waSitus: number) => {
+  const renderEstateCell = (
+    code: string,
+    name: string,
+    stateEstate: number,
+    waSitus: number,
+    orSitus: number
+  ) => {
     const cat = STATE_CATALOG.find((s) => s.code === code);
     const destNoEstateTax = cat?.estateTax === "none";
     if (stateEstate === 0 && destNoEstateTax) {
       return <span>No estate tax</span>;
     }
     if (stateEstate > 0 && destNoEstateTax) {
+      // BUG-011: split estate tax owed to Washington and to other states (e.g. Oregon property).
+      const wa = Math.max(0, Math.min(waSitus, stateEstate));
+      const or = Math.max(0, Math.min(orSitus, stateEstate - wa));
+      const other = Math.max(0, stateEstate - wa - or);
+      const parts: string[] = [];
+      if (wa > 0) parts.push(`${fmtCompact(wa)} Washington tax on property kept there`);
+      if (or > 0) parts.push(`${fmtCompact(or)} Oregon estate tax on property kept there`);
+      if (other > 0) parts.push(`${fmtCompact(other)} estate tax on property kept in other states`);
       return (
         <>
           <div>{fmtCompact(stateEstate)}</div>
           <div className="cell-sub">
-            {waSitus > 0
-              ? `${name} has no estate tax; this is Washington tax on property kept there.`
+            {parts.length > 0
+              ? `${name} has no estate tax; this is ${parts.join(" + ")}.`
               : `${name} has no estate tax; this is estate tax on property kept in another state.`}
           </div>
         </>
@@ -129,23 +145,34 @@ export const StateComparisonTable: React.FC<StateComparisonTableProps> = ({
     return <span>{fmtCompact(stateEstate)}</span>;
   };
 
-  const best = ranked[0];
+  // BUG-010: the headline describes the selected state, using the same value as its displayed row.
+  const selectedHeadline = dests
+    .map((code) => ranked.find((r) => r.code === code))
+    .find((r) => !!r);
+  const best = selectedHeadline ?? ranked[0];
+  const bestDelta = best ? displayedDelta(best) : 0;
   const worst = ranked[ranked.length - 1];
+  const worstDelta = worst ? displayedDelta(worst) : 0;
 
   return (
     <div style={{ marginTop: 18 }} data-testid="state-comparison-table">
       <h3 style={{ fontSize: 14, margin: "0 0 4px" }}>State comparison</h3>
       {best && (
         <p className="card-sub" style={{ marginBottom: 10 }}>
-          For this household, moving to {best.name} could leave your heirs about {fmtCompact(Math.abs(best.deltaVsStay))}{" "}
-          {best.deltaVsStay >= 0 ? "more" : "less"} than staying in {homeName}.
-          {worst && worst.deltaVsStay < -1000
-            ? ` ${worst.name} comes out about ${fmtCompact(-worst.deltaVsStay)} lower.`
+          For this household, moving to {best.name} could leave your heirs about {fmtCompact(Math.abs(bestDelta))}{" "}
+          {bestDelta >= 0 ? "more" : "less"} than staying in {homeName}.
+          {worst && worst.code !== best.code && worstDelta < -1000
+            ? ` ${worst.name} comes out about ${fmtCompact(-worstDelta)} lower.`
             : ""}
         </p>
       )}
-      <div className="table-wrap">
-        <table className="data-table">
+      {mode === "report" && (
+        <p className="field-hint" style={{ margin: "6px 0 4px" }} data-testid="state-comparison-why">
+          Why: the same plan can leave different amounts to your heirs depending on the state you live in.
+        </p>
+      )}
+      <div className="table-wrap state-comparison-scroll">
+        <table className="data-table state-comparison-grid">
           <thead>
             <tr>
               <th>State</th>
@@ -160,7 +187,7 @@ export const StateComparisonTable: React.FC<StateComparisonTableProps> = ({
             <tr className="active-row">
               <td><strong>Stay in {homeName}</strong></td>
               <td className="num">{renderIncomeCell(homeCode, homeName, stay.realStateTax, 0, true)}</td>
-              <td className="num">{renderEstateCell(homeCode, homeName, stay.stateEstate, stay.waSitusEstateTax ?? 0)}</td>
+              <td className="num">{renderEstateCell(homeCode, homeName, stay.stateEstate, stay.waSitusEstateTax ?? 0, stay.orSitusEstateTax ?? 0)}</td>
               {hasWaProp && <td className="num">{homeCode === "WA" ? "Included" : fmtCompact(stay.waSitusEstateTax ?? 0)}</td>}
               <td className="num"><strong>{fmtCompact(stay.netHeirs)}</strong></td>
               <td className="num">$0</td>
@@ -172,13 +199,14 @@ export const StateComparisonTable: React.FC<StateComparisonTableProps> = ({
               const realPreMove = sel ? sel.realPreMoveStateTax : r.realPreMoveStateTax;
               const stateEstate = sel ? sel.stateEstate : r.stateEstate;
               const waSitus = sel ? sel.waPropertyEstateTax : r.waSitusEstateTax;
+              const orSitus = sel ? sel.orPropertyEstateTax ?? 0 : r.orSitusEstateTax ?? 0;
               const netHeirs = sel ? sel.netHeirs : r.netHeirs;
               const delta = sel ? sel.deltaVsStay : r.deltaVsStay;
               return (
                 <tr key={r.code}>
                   <td>{r.name}</td>
                   <td className="num">{renderIncomeCell(r.code, r.name, realStateTax, realPreMove, false)}</td>
-                  <td className="num">{renderEstateCell(r.code, r.name, stateEstate, waSitus)}</td>
+                  <td className="num">{renderEstateCell(r.code, r.name, stateEstate, waSitus, orSitus)}</td>
                   {hasWaProp && <td className="num">{waSitus > 0 ? fmtCompact(waSitus) : "$0"}</td>}
                   <td className="num"><strong>{fmtCompact(netHeirs)}</strong></td>
                   <td className="num">
